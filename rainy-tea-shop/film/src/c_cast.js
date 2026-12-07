@@ -113,7 +113,7 @@ const glyphPaths = GLYPHS.map((paths) =>
   paths.map((d) => { const p = E("path", { d, fill: "none", stroke: "#f3e6c8", "stroke-width": 6.5, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 }, glyphG); return p; }));
 const BN = ["১", "২", "৩", "৪", "৫", "৬", "৭"];
 const BRICKC = ["#3a4658", "#3b4357", "#3d4155", "#3f3f53", "#413c50", "#44394d", "#47374a"];
-const WALLT = [[126.67, 140.66], [140.66, 151.49], [151.49, 161.89], [161.89, 174.27], [174.27, 183.49], [183.49, 196.3], [196.3, 211.08]];
+const WALLT = [];
 
 // ---------- screen-space: contact badge + closing line ----------
 const ui = document.getElementById("ui");

@@ -8,6 +8,9 @@
       @font-face { font-family: "Tiro Bangla"; src: url("assets/fonts/TiroBangla-400.woff2") format("woff2"); font-weight: 400; }
       @font-face { font-family: "Hind Siliguri"; src: url("assets/fonts/HindSiliguri-400.woff2") format("woff2"); font-weight: 400; }
       @font-face { font-family: "Hind Siliguri"; src: url("assets/fonts/HindSiliguri-700.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Atma"; src: url("assets/fonts/Atma-600.woff2") format("woff2"); font-weight: 600; }
+      @font-face { font-family: "Atma"; src: url("assets/fonts/Atma-500.woff2") format("woff2"); font-weight: 500; }
+      .wb { font-family: "Atma", "Hind Siliguri", cursive; font-weight: 600; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1920px; height: 1080px; overflow: hidden; background: #05080f; }
       #root { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #05080f; }
@@ -484,7 +487,7 @@ const glyphPaths = GLYPHS.map((paths) =>
   paths.map((d) => { const p = E("path", { d, fill: "none", stroke: "#f3e6c8", "stroke-width": 6.5, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 }, glyphG); return p; }));
 const BN = ["১", "২", "৩", "৪", "৫", "৬", "৭"];
 const BRICKC = ["#3a4658", "#3b4357", "#3d4155", "#3f3f53", "#413c50", "#44394d", "#47374a"];
-const WALLT = [[126.67, 140.66], [140.66, 151.49], [151.49, 161.89], [161.89, 174.27], [174.27, 183.49], [183.49, 196.3], [196.3, 211.08]];
+const WALLT = [];
 
 // ---------- screen-space: contact badge + closing line ----------
 const ui = document.getElementById("ui");
@@ -499,6 +502,98 @@ const cLabel = E("text", { x: 100, y: -6, "font-size": 58, fill: "#f6ead0", clas
 const cSub = E("text", { x: 102, y: 36, "font-size": 30, fill: "#d9c9a4", class: "bn", opacity: 0.9 }, contact); cSub.textContent = "ডেসক্রিপশনে দেখুন";
 const endLine = E("text", { x: 960, y: 960, "text-anchor": "middle", "font-size": 62, fill: "#f6ead0", class: "bn", opacity: 0 }, ui); endLine.textContent = "দেখা হবে পরের গল্পে";
 
+// ---------- whiteboard lesson (the seven tips) ----------
+const WBS = {"pages": [{"ts": 122.3, "te": 126.67, "items": [{"k": "text", "s": "সাতটি অদৃশ্য দেয়াল", "x": 960, "y": 470, "size": 168, "color": "#1f5fbf", "anchor": "middle", "t0": 123.2, "t1": 125.0}, {"k": "path", "d": "M300,520 Q700,545 960,520 T1620,525", "color": "#e98a15", "w": 9.0, "t0": 125.0, "t1": 125.5}, {"k": "path", "d": "M600,650 L684,650 L684,730 L600,730 Z", "color": "#1d2433", "w": 6.0, "t0": 125.3, "t1": 125.7}, {"k": "text", "s": "১", "x": 642, "y": 712, "size": 56, "color": "#d6402f", "anchor": "middle", "t0": 125.6, "t1": 125.85}, {"k": "path", "d": "M720,650 L804,650 L804,730 L720,730 Z", "color": "#1d2433", "w": 6.0, "t0": 125.42, "t1": 125.82}, {"k": "text", "s": "২", "x": 762, "y": 712, "size": 56, "color": "#d6402f", "anchor": "middle", "t0": 125.72, "t1": 125.97}, {"k": "path", "d": "M840,650 L924,650 L924,730 L840,730 Z", "color": "#1d2433", "w": 6.0, "t0": 125.54, "t1": 125.94}, {"k": "text", "s": "৩", "x": 882, "y": 712, "size": 56, "color": "#d6402f", "anchor": "middle", "t0": 125.84, "t1": 126.09}, {"k": "path", "d": "M960,650 L1044,650 L1044,730 L960,730 Z", "color": "#1d2433", "w": 6.0, "t0": 125.66, "t1": 126.06}, {"k": "text", "s": "৪", "x": 1002, "y": 712, "size": 56, "color": "#d6402f", "anchor": "middle", "t0": 125.96, "t1": 126.21}, {"k": "path", "d": "M1080,650 L1164,650 L1164,730 L1080,730 Z", "color": "#1d2433", "w": 6.0, "t0": 125.78, "t1": 126.18}, {"k": "text", "s": "৫", "x": 1122, "y": 712, "size": 56, "color": "#d6402f", "anchor": "middle", "t0": 126.08, "t1": 126.33}, {"k": "path", "d": "M1200,650 L1284,650 L1284,730 L1200,730 Z", "color": "#1d2433", "w": 6.0, "t0": 125.9, "t1": 126.3}, {"k": "text", "s": "৬", "x": 1242, "y": 712, "size": 56, "color": "#d6402f", "anchor": "middle", "t0": 126.2, "t1": 126.45}, {"k": "path", "d": "M1320,650 L1404,650 L1404,730 L1320,730 Z", "color": "#1d2433", "w": 6.0, "t0": 126.02, "t1": 126.42}, {"k": "text", "s": "৭", "x": 1362, "y": 712, "size": 56, "color": "#d6402f", "anchor": "middle", "t0": 126.32, "t1": 126.57}]}, {"ts": 126.67, "te": 140.66, "items": [{"k": "path", "d": "M325,230 A95,95 0 1 1 135,230 A95,95 0 1 1 325,230", "color": "#d6402f", "w": 8.0, "t0": 127.02, "t1": 127.67}, {"k": "text", "s": "১", "x": 230, "y": 280, "size": 128, "color": "#d6402f", "anchor": "middle", "t0": 127.57, "t1": 128.07}, {"k": "text", "s": "পরিচয় ঠিক করুন", "x": 395, "y": 268, "size": 108, "color": "#1f5fbf", "anchor": "start", "t0": 127.87, "t1": 129.37}, {"k": "path", "d": "M395,310 Q700,326 1000,308 T1500,312", "color": "#1f9a5a", "w": 8.0, "t0": 129.37, "t1": 129.87}, {"k": "path", "d": "M0,90 L0,-84", "color": "#1d2433", "w": 2.92, "t0": 128.27, "t1": 129.07, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,-62 L72,-62 M72,-62 L58,-74 M72,-62 L58,-50", "color": "#1f5fbf", "w": 2.92, "t0": 128.82, "t1": 129.62, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,-22 L-72,-22 M-72,-22 L-58,-34 M-72,-22 L-58,-10", "color": "#e98a15", "w": 2.92, "t0": 129.37, "t1": 130.17, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,22 L62,22 M62,22 L48,10 M62,22 L48,34", "color": "#1d2433", "w": 2.92, "t0": 129.92, "t1": 130.72, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-15,0 L15,0 M4,-11 L15,0 L4,11", "color": "#1f5fbf", "w": 9.0, "t0": 129.97, "t1": 130.42, "tr": "translate(225,536)"}, {"k": "text", "s": "ক্রিয়েটর হলে গল্প আর ওয়াচ টাইম", "x": 290, "y": 560, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 130.27, "t1": 131.67}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 134.51, "t1": 134.96, "tr": "translate(225,671)"}, {"k": "text", "s": "বিক্রেতা হলে প্রথম ৩ সেকেন্ডে সমাধান", "x": 290, "y": 695, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 134.81, "t1": 136.21}]}, {"ts": 140.66, "te": 151.49, "items": [{"k": "path", "d": "M325,230 A95,95 0 1 1 135,230 A95,95 0 1 1 325,230", "color": "#d6402f", "w": 8.0, "t0": 141.01, "t1": 141.66}, {"k": "text", "s": "২", "x": 230, "y": 280, "size": 128, "color": "#d6402f", "anchor": "middle", "t0": 141.56, "t1": 142.06}, {"k": "text", "s": "সঠিক সময়ে দরজা খুলুন", "x": 395, "y": 268, "size": 108, "color": "#1f5fbf", "anchor": "start", "t0": 141.86, "t1": 143.36}, {"k": "path", "d": "M395,310 Q700,326 1000,308 T1500,312", "color": "#1f9a5a", "w": 8.0, "t0": 143.36, "t1": 143.86}, {"k": "path", "d": "M-52,92 L-52,-66 Q0,-96 52,-66 L52,92 Z", "color": "#1d2433", "w": 2.92, "t0": 142.26, "t1": 143.06, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-52,92 L52,92", "color": "#1f5fbf", "w": 2.92, "t0": 142.81, "t1": 143.61, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M30,-10 A30,30 0 1 1 -30,-10 A30,30 0 1 1 30,-10", "color": "#e98a15", "w": 2.92, "t0": 143.36, "t1": 144.16, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,-10 L0,-32 M0,-10 L18,0", "color": "#1d2433", "w": 2.92, "t0": 143.91, "t1": 144.71, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M39,30 A5,5 0 1 1 29,30 A5,5 0 1 1 39,30", "color": "#1d2433", "w": 2.92, "t0": 144.46, "t1": 145.26, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 143.96, "t1": 144.41, "tr": "translate(225,536)"}, {"k": "text", "s": "দুপুর ১টা আর রাত ৮টা থেকে ১১টা", "x": 290, "y": 560, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 144.26, "t1": 145.66}, {"k": "path", "d": "M-15,0 L15,0 M4,-11 L15,0 L4,11", "color": "#1f5fbf", "w": 9.0, "t0": 146.93, "t1": 147.38, "tr": "translate(225,671)"}, {"k": "text", "s": "প্রবাসী ক্রেতা হলে তাদের দেশের সময়", "x": 290, "y": 695, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 147.23, "t1": 148.62}]}, {"ts": 151.49, "te": 161.89, "items": [{"k": "path", "d": "M325,230 A95,95 0 1 1 135,230 A95,95 0 1 1 325,230", "color": "#d6402f", "w": 8.0, "t0": 151.84, "t1": 152.49}, {"k": "text", "s": "৩", "x": 230, "y": 280, "size": 128, "color": "#d6402f", "anchor": "middle", "t0": 152.39, "t1": 152.89}, {"k": "text", "s": "দাম খোলাখুলি লিখুন", "x": 395, "y": 268, "size": 108, "color": "#1f5fbf", "anchor": "start", "t0": 152.69, "t1": 154.19}, {"k": "path", "d": "M395,310 Q700,326 1000,308 T1500,312", "color": "#1f9a5a", "w": 8.0, "t0": 154.19, "t1": 154.69}, {"k": "path", "d": "M-78,0 L-32,-52 L72,-52 L72,52 L-32,52 Z", "color": "#1d2433", "w": 2.92, "t0": 153.09, "t1": 153.89, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-36,0 A6,6 0 1 1 -48,0 A6,6 0 1 1 -36,0", "color": "#1f5fbf", "w": 2.92, "t0": 153.64, "t1": 154.44, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,-24 L50,-24", "color": "#e98a15", "w": 2.92, "t0": 154.19, "t1": 154.99, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,0 L50,0", "color": "#1d2433", "w": 2.92, "t0": 154.74, "t1": 155.54, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,24 L36,24", "color": "#1d2433", "w": 2.92, "t0": 155.29, "t1": 156.09, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 154.79, "t1": 155.24, "tr": "translate(225,536)"}, {"k": "text", "s": "দাম আর ডেলিভারি চার্জ লিখে দিন", "x": 290, "y": 560, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 155.09, "t1": 156.49}, {"k": "path", "d": "M-13,-13 L13,13 M13,-13 L-13,13", "color": "#d6402f", "w": 9.0, "t0": 156.62, "t1": 157.07, "tr": "translate(225,671)"}, {"k": "text", "s": "সময় নষ্টকারীরা সরে যাবে", "x": 290, "y": 695, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 156.92, "t1": 158.32}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 158.46, "t1": 158.91, "tr": "translate(225,806)"}, {"k": "text", "s": "ইনবক্সে আসবে আসল ক্রেতা", "x": 290, "y": 830, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 158.76, "t1": 160.16}]}, {"ts": 161.89, "te": 174.27, "items": [{"k": "path", "d": "M325,230 A95,95 0 1 1 135,230 A95,95 0 1 1 325,230", "color": "#d6402f", "w": 8.0, "t0": 162.24, "t1": 162.89}, {"k": "text", "s": "৪", "x": 230, "y": 280, "size": 128, "color": "#d6402f", "anchor": "middle", "t0": 162.79, "t1": 163.29}, {"k": "text", "s": "বুস্ট নয়, সেলস অ্যাড", "x": 395, "y": 268, "size": 108, "color": "#1f5fbf", "anchor": "start", "t0": 163.09, "t1": 164.59}, {"k": "path", "d": "M395,310 Q700,326 1000,308 T1500,312", "color": "#1f9a5a", "w": 8.0, "t0": 164.59, "t1": 165.09}, {"k": "path", "d": "M0,56 C-86,-4 -54,-64 0,-26 C54,-64 86,-4 0,56 Z", "color": "#1d2433", "w": 2.92, "t0": 163.49, "t1": 164.29, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M74,44 L74,-50 M58,-34 L74,-50 L90,-34", "color": "#1f5fbf", "w": 2.92, "t0": 164.04, "t1": 164.84, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-13,-13 L13,13 M13,-13 L-13,13", "color": "#d6402f", "w": 9.0, "t0": 165.19, "t1": 165.64, "tr": "translate(225,536)"}, {"k": "text", "s": "শুধু বুস্টে আসে লাইকার", "x": 290, "y": 560, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 165.49, "t1": 166.89}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 167.68, "t1": 168.13, "tr": "translate(225,671)"}, {"k": "text", "s": "সঠিক সেলস অবজেক্টিভ", "x": 290, "y": 695, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 167.98, "t1": 169.38}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 170.18, "t1": 170.63, "tr": "translate(225,806)"}, {"k": "text", "s": "সঠিক অডিয়েন্স বেছে নিন", "x": 290, "y": 830, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 170.48, "t1": 171.88}]}, {"ts": 174.27, "te": 183.49, "items": [{"k": "path", "d": "M325,230 A95,95 0 1 1 135,230 A95,95 0 1 1 325,230", "color": "#d6402f", "w": 8.0, "t0": 174.62, "t1": 175.27}, {"k": "text", "s": "৫", "x": 230, "y": 280, "size": 128, "color": "#d6402f", "anchor": "middle", "t0": 175.17, "t1": 175.67}, {"k": "text", "s": "প্রথম ভরসা তৈরি করুন", "x": 395, "y": 268, "size": 108, "color": "#1f5fbf", "anchor": "start", "t0": 175.47, "t1": 176.97}, {"k": "path", "d": "M395,310 Q700,326 1000,308 T1500,312", "color": "#1f9a5a", "w": 8.0, "t0": 176.97, "t1": 177.47}, {"k": "path", "d": "M-84,74 L-84,-18 L-98,-18 L-72,-70 L72,-70 L98,-18 L84,-18 L84,74 Z", "color": "#1d2433", "w": 2.92, "t0": 175.87, "t1": 176.67, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-30,74 L-30,10 L30,10 L30,74", "color": "#1f5fbf", "w": 2.92, "t0": 176.42, "t1": 177.22, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M68,-28 A8,8 0 1 1 52,-28 A8,8 0 1 1 68,-28", "color": "#e98a15", "w": 2.92, "t0": 176.97, "t1": 177.77, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-15,0 L15,0 M4,-11 L15,0 L4,11", "color": "#1f5fbf", "w": 9.0, "t0": 177.57, "t1": 178.02, "tr": "translate(225,536)"}, {"k": "text", "s": "ক্রেতা আগে পেজে উঁকি দেয়", "x": 290, "y": 560, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 177.87, "t1": 179.27}, {"k": "path", "d": "M-15,0 L15,0 M4,-11 L15,0 L4,11", "color": "#1f5fbf", "w": 9.0, "t0": 179.01, "t1": 179.46, "tr": "translate(225,671)"}, {"k": "text", "s": "দেখে আর কেউ ভরসা করেছে কি না", "x": 290, "y": 695, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 179.31, "t1": 180.71}, {"k": "path", "d": "M-13,-13 L13,13 M13,-13 L-13,13", "color": "#d6402f", "w": 9.0, "t0": 180.45, "t1": 180.9, "tr": "translate(225,806)"}, {"k": "text", "s": "ফাঁকা নীরব পেজে সন্দেহ জাগে", "x": 290, "y": 830, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 180.75, "t1": 182.15}]}, {"ts": 183.49, "te": 196.3, "items": [{"k": "path", "d": "M325,230 A95,95 0 1 1 135,230 A95,95 0 1 1 325,230", "color": "#d6402f", "w": 8.0, "t0": 183.84, "t1": 184.49}, {"k": "text", "s": "৬", "x": 230, "y": 280, "size": 128, "color": "#d6402f", "anchor": "middle", "t0": 184.39, "t1": 184.89}, {"k": "text", "s": "দ্রুত সাড়া দিন", "x": 395, "y": 268, "size": 108, "color": "#1f5fbf", "anchor": "start", "t0": 184.69, "t1": 186.19}, {"k": "path", "d": "M395,310 Q700,326 1000,308 T1500,312", "color": "#1f9a5a", "w": 8.0, "t0": 186.19, "t1": 186.69}, {"k": "path", "d": "M-46,42 Q-46,-30 0,-52 Q46,-30 46,42 Z", "color": "#1d2433", "w": 2.92, "t0": 185.09, "t1": 185.89, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-58,42 L58,42", "color": "#1f5fbf", "w": 2.92, "t0": 185.64, "t1": 186.44, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,-60 L0,-52", "color": "#e98a15", "w": 2.92, "t0": 186.19, "t1": 186.99, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-12,54 A12,12 0 1 0 12,54", "color": "#1d2433", "w": 2.92, "t0": 186.74, "t1": 187.54, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-68,-22 Q-76,0 -68,22", "color": "#1d2433", "w": 2.92, "t0": 187.29, "t1": 188.09, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M68,-22 Q76,0 68,22", "color": "#1f5fbf", "w": 2.92, "t0": 187.84, "t1": 188.64, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-84,-34 Q-96,0 -84,34", "color": "#e98a15", "w": 2.92, "t0": 188.39, "t1": 189.19, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M84,-34 Q96,0 84,34", "color": "#1d2433", "w": 2.92, "t0": 188.94, "t1": 189.74, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 186.79, "t1": 187.24, "tr": "translate(225,496)"}, {"k": "text", "s": "দুই মিনিটে উত্তর দিন", "x": 290, "y": 520, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 187.09, "t1": 188.49}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 188.77, "t1": 189.22, "tr": "translate(225,614)"}, {"k": "text", "s": "কুইক রিপ্লাই সাজিয়ে রাখুন", "x": 290, "y": 638, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 189.07, "t1": 190.47}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 190.75, "t1": 191.2, "tr": "translate(225,732)"}, {"k": "text", "s": "আসল ভিডিও আর সত্যিকারের রিভিউ", "x": 290, "y": 756, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 191.05, "t1": 192.45}, {"k": "path", "d": "M-13,-13 L13,13 M13,-13 L-13,13", "color": "#d6402f", "w": 9.0, "t0": 192.72, "t1": 193.17, "tr": "translate(225,850)"}, {"k": "text", "s": "সাজানো ছবির ভরসা নয়", "x": 290, "y": 874, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 193.02, "t1": 194.42}]}, {"ts": 196.3, "te": 211.08, "items": [{"k": "path", "d": "M325,230 A95,95 0 1 1 135,230 A95,95 0 1 1 325,230", "color": "#d6402f", "w": 8.0, "t0": 196.65, "t1": 197.3}, {"k": "text", "s": "৭", "x": 230, "y": 280, "size": 128, "color": "#d6402f", "anchor": "middle", "t0": 197.2, "t1": 197.7}, {"k": "text", "s": "ব্যাকআপ রাখুন", "x": 395, "y": 268, "size": 108, "color": "#1f5fbf", "anchor": "start", "t0": 197.5, "t1": 199.0}, {"k": "path", "d": "M395,310 Q700,326 1000,308 T1500,312", "color": "#1f9a5a", "w": 8.0, "t0": 199.0, "t1": 199.5}, {"k": "path", "d": "M-52,-6 L52,-6 L52,76 L-52,76 Z", "color": "#1d2433", "w": 2.92, "t0": 197.9, "t1": 198.7, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-30,-6 L-30,-42 Q0,-90 30,-42 L30,-6", "color": "#1f5fbf", "w": 2.92, "t0": 198.45, "t1": 199.25, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M9,26 A9,9 0 1 1 -9,26 A9,9 0 1 1 9,26", "color": "#e98a15", "w": 2.92, "t0": 199.0, "t1": 199.8, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M0,36 L0,54", "color": "#1d2433", "w": 2.92, "t0": 199.55, "t1": 200.35, "tr": "translate(1480,690) scale(2.4)"}, {"k": "path", "d": "M-13,-13 L13,13 M13,-13 L-13,13", "color": "#d6402f", "w": 9.0, "t0": 199.6, "t1": 200.05, "tr": "translate(225,536)"}, {"k": "text", "s": "একটাই পার্সোনাল আইডিতে ভরসা", "x": 290, "y": 560, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 199.9, "t1": 201.3}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 202.89, "t1": 203.34, "tr": "translate(225,671)"}, {"k": "text", "s": "ভেরিফায়েড বিজনেস ম্যানেজার", "x": 290, "y": 695, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 203.19, "t1": 204.59}, {"k": "path", "d": "M-14,2 L-4,15 L17,-15", "color": "#1f9a5a", "w": 9.0, "t0": 206.19, "t1": 206.64, "tr": "translate(225,806)"}, {"k": "text", "s": "মজবুত অ্যাড অ্যাকাউন্ট", "x": 290, "y": 830, "size": 62, "color": "#1d2433", "anchor": "start", "t0": 206.49, "t1": 207.89}]}]};
+const overSvg = document.getElementById("over");
+const boardG = E("g", { opacity: 0 }, overSvg);
+overSvg.insertBefore(boardG, overSvg.firstChild.nextSibling); // under walls/ui, above defs
+E("rect", { x: 0, y: 0, width: 1920, height: 1080, fill: "#f6f3ea" }, boardG);
+{ const r = rng(61); for (let i = 0; i < 26; i++) E("ellipse", { cx: r() * 1920, cy: 60 + r() * 900, rx: 60 + r() * 220, ry: 10 + r() * 40, fill: "#d9d6cc", opacity: 0.18 + r() * 0.2, transform: `rotate(${(r() - 0.5) * 20} 960 540)` }, boardG); }
+E("rect", { x: 9, y: 9, width: 1902, height: 1062, fill: "none", stroke: "#aeb4bc", "stroke-width": 18, rx: 6 }, boardG);
+E("rect", { x: 0, y: 1032, width: 1920, height: 48, fill: "#c4c9cf" }, boardG);
+E("rect", { x: 0, y: 1030, width: 1920, height: 4, fill: "#9aa0a8" }, boardG);
+[["#1d2433", 760], ["#1f5fbf", 800], ["#d6402f", 840], ["#1f9a5a", 880], ["#e98a15", 920]].forEach(([c, x]) => {
+  E("rect", { x: x, y: 1018, width: 34, height: 14, rx: 6, fill: c }, boardG);
+});
+const pageEls = WBS.pages.map((pg, pi) => {
+  const g = E("g", {}, boardG);
+  const cp = E("clipPath", { id: "wbclip" + pi }, g);
+  const cr = E("rect", { x: 0, y: 0, width: 1920, height: 1080 }, cp);
+  const inner = E("g", { "clip-path": `url(#wbclip${pi})` }, g);
+  const items = pg.items.map((it, ii) => {
+    if (it.k === "path") {
+      const el = E("path", { d: it.d, fill: "none", stroke: it.color, "stroke-width": it.w, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 }, inner);
+      if (it.tr) el.setAttribute("transform", it.tr);
+      return { it, el, len: 1 };
+    }
+    const tcp = E("clipPath", { id: `wbt${pi}_${ii}` }, g);
+    const tr = E("rect", { x: 0, y: 0, width: 0, height: 0 }, tcp);
+    const tg = E("g", { "clip-path": `url(#wbt${pi}_${ii})` }, inner);
+    const el = E("text", { x: it.x, y: it.y, "font-size": it.size, fill: it.color, "text-anchor": it.anchor, class: "wb", opacity: 0 }, tg);
+    el.textContent = it.s;
+    return { it, el, tr, tg, bb: null };
+  });
+  return { pg, g, cr, items };
+});
+const eraser = E("g", { opacity: 0 }, boardG);
+E("rect", { x: -70, y: 300, width: 140, height: 560, rx: 18, fill: "#dfe3e8", stroke: "#a9b0b8", "stroke-width": 4 }, eraser);
+E("rect", { x: -70, y: 300, width: 140, height: 90, rx: 18, fill: "#3d4a5c" }, eraser);
+const marker = E("g", { opacity: 0 }, boardG);
+const mBody = E("rect", { x: 0, y: -9, width: 120, height: 18, rx: 6, fill: "#1d2433" }, marker);
+E("rect", { x: 96, y: -9, width: 24, height: 18, rx: 4, fill: "#f6f3ea", opacity: 0.85 }, marker);
+E("path", { d: "M0,-7 L-16,0 L0,7 Z", fill: "#2a2f3a" }, marker);
+
+let boardAmt = 0;
+function boardTick(t) {
+  const bo = ramp(t, 122.2, 122.9) * (1 - ramp(t, 210.4, 211.1));
+  boardAmt = bo;
+  boardG.setAttribute("opacity", bo.toFixed(3));
+  if (bo < 0.002) return;
+  let tipX = null, tipY = 0, tipC = "#1d2433";
+  let sweepActive = false;
+  pageEls.forEach((P, pi) => {
+    const vis = t >= P.pg.ts - 0.2 && t < P.pg.te + 0.04;
+    P.g.setAttribute("display", vis ? "inline" : "none");
+    if (!vis) return;
+    const last = pi === pageEls.length - 1;
+    const eu = last ? 0 : clamp((t - (P.pg.te - 0.55)) / 0.55);
+    const sx = eu * 2100 - 90;
+    if (eu > 0) {
+      P.cr.setAttribute("x", sx); P.cr.setAttribute("width", Math.max(0, 1920 - sx));
+      eraser.setAttribute("transform", `translate(${sx.toFixed(1)},0)`); sweepActive = true;
+    } else { P.cr.setAttribute("x", 0); P.cr.setAttribute("width", 1920); }
+    P.items.forEach((I) => {
+      const it = I.it, p = clamp((t - it.t0) / (it.t1 - it.t0));
+      if (it.k === "path") {
+        I.el.setAttribute("opacity", p > 0 ? 1 : 0);
+        I.el.setAttribute("stroke-dashoffset", (1 - p).toFixed(4));
+        if (p > 0 && p < 1 && eu === 0) {
+          const L = I.el.getTotalLength ? I.el.getTotalLength() : 0;
+          const pt = I.el.getPointAtLength(L * p), m = I.el.getCTM();
+          tipX = m.a * pt.x + m.c * pt.y + m.e; tipY = m.b * pt.x + m.d * pt.y + m.f; tipC = it.color;
+        }
+      } else {
+        I.el.setAttribute("opacity", p > 0 ? 1 : 0);
+        if (p > 0) {
+          const b = I.el.getBBox();
+          const e = easeOut(p);
+          I.tr.setAttribute("x", b.x - 6); I.tr.setAttribute("y", b.y - 10);
+          I.tr.setAttribute("width", (b.width + 12) * e); I.tr.setAttribute("height", b.height + 20);
+          if (p < 1 && eu === 0) { tipX = b.x + (b.width + 6) * e; tipY = b.y + b.height * 0.72; tipC = it.color; }
+        }
+      }
+    });
+  });
+  eraser.setAttribute("opacity", sweepActive ? 1 : 0);
+  if (tipX !== null) {
+    marker.setAttribute("opacity", 1);
+    marker.setAttribute("transform", `translate(${tipX.toFixed(1)},${tipY.toFixed(1)}) rotate(-32)`);
+    mBody.setAttribute("fill", tipC);
+  } else {
+    marker.setAttribute("opacity", 0);
+  }
+}
+
 // ---------- camera ----------
 const CAM = [
   [0, 3060, 640, 1.0], [8, 2880, 640, 1.04], [17, 2380, 650, 1.12], [26, 2160, 650, 1.22], [34, 2000, 650, 1.32],
@@ -508,7 +603,7 @@ const CAM = [
   [226, 1790, 660, 1.46], [240, 1810, 652, 1.3], [262, 1830, 648, 1.2], [275, 1950, 648, 1.1], [292.32, 2150, 640, 0.92],
 ];
 const shakes = []; // [t0, amp, dur]
-WALLT.forEach((w) => { shakes.push([w[0] + 1.3, 7, 0.7]); shakes.push([w[1] - 2.0, 10, 1.1]); });
+
 function shakeAt(t) {
   let sx = 0, sy = 0;
   for (const s of shakes) {
@@ -669,7 +764,7 @@ function cupState(t) {
 }
 
 const darkRect = E("rect", { x: X0, y: -900, width: X1 - X0, height: 2000, fill: "#050912", opacity: 0 }, layers.dark);
-const fadeR = document.getElementById("fadeR");
+const fadeR = document.getElementById("fadeR"), vigR = document.getElementById("vigR"), grainEl = document.getElementById("grain");
 // ---------- the frame ----------
 let lastT = -1;
 function tick(t) {
@@ -680,8 +775,8 @@ function tick(t) {
   cam.setAttribute("transform", `translate(${(960 - cx * k + sx).toFixed(2)},${(540 - cy * k + sy).toFixed(2)}) scale(${k.toFixed(4)})`);
 
   // time of day
-  const night = ramp(t, 92, 100) * (1 - ramp(t, 207, 222));
-  const dawn = ramp(t, 206, 224);
+  const night = ramp(t, 92, 100) * (1 - ramp(t, 211, 227));
+  const dawn = ramp(t, 211, 227);
   skyDusk.setAttribute("opacity", (1 - Math.max(night, dawn)).toFixed(3));
   skyNight.setAttribute("opacity", night.toFixed(3));
   skyDawn.setAttribute("opacity", dawn.toFixed(3));
@@ -798,9 +893,12 @@ function tick(t) {
   board.setAttribute("transform", `translate(1400,${(440 - 260 * (1 - easeBack(bp))).toFixed(1)}) rotate(${(t >= 255 ? sw : 0).toFixed(2)})`);
   boardGlow.setAttribute("opacity", (ramp(t, 257.5, 260) * 0.8 * bo * (0.9 + 0.1 * Math.sin(t * 9))).toFixed(3));
 
+  boardTick(t);
+  vigR.setAttribute("opacity", (1 - 0.8 * boardAmt).toFixed(3));
+  grainEl.style.opacity = (0.10 * (1 - 0.8 * boardAmt)).toFixed(3);
   // walls
   let wi = -1;
-  for (let i = 0; i < 7; i++) if (t >= WALLT[i][0] - 0.2 && t < WALLT[i][1] + 0.25) wi = i;
+  for (let i = 0; i < WALLT.length; i++) if (t >= WALLT[i][0] - 0.2 && t < WALLT[i][1] + 0.25) wi = i;
   if (wi < 0) { wallRoot.setAttribute("opacity", 0); wallDim.setAttribute("opacity", 0); leak.setAttribute("opacity", 0); }
   else {
     const [ts, te] = WALLT[wi];

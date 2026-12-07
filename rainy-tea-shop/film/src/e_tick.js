@@ -7,7 +7,7 @@ const CAM = [
   [226, 1790, 660, 1.46], [240, 1810, 652, 1.3], [262, 1830, 648, 1.2], [275, 1950, 648, 1.1], [292.32, 2150, 640, 0.92],
 ];
 const shakes = []; // [t0, amp, dur]
-WALLT.forEach((w) => { shakes.push([w[0] + 1.3, 7, 0.7]); shakes.push([w[1] - 2.0, 10, 1.1]); });
+
 function shakeAt(t) {
   let sx = 0, sy = 0;
   for (const s of shakes) {
@@ -168,7 +168,7 @@ function cupState(t) {
 }
 
 const darkRect = E("rect", { x: X0, y: -900, width: X1 - X0, height: 2000, fill: "#050912", opacity: 0 }, layers.dark);
-const fadeR = document.getElementById("fadeR");
+const fadeR = document.getElementById("fadeR"), vigR = document.getElementById("vigR"), grainEl = document.getElementById("grain");
 // ---------- the frame ----------
 let lastT = -1;
 function tick(t) {
@@ -179,8 +179,8 @@ function tick(t) {
   cam.setAttribute("transform", `translate(${(960 - cx * k + sx).toFixed(2)},${(540 - cy * k + sy).toFixed(2)}) scale(${k.toFixed(4)})`);
 
   // time of day
-  const night = ramp(t, 92, 100) * (1 - ramp(t, 207, 222));
-  const dawn = ramp(t, 206, 224);
+  const night = ramp(t, 92, 100) * (1 - ramp(t, 211, 227));
+  const dawn = ramp(t, 211, 227);
   skyDusk.setAttribute("opacity", (1 - Math.max(night, dawn)).toFixed(3));
   skyNight.setAttribute("opacity", night.toFixed(3));
   skyDawn.setAttribute("opacity", dawn.toFixed(3));
@@ -297,9 +297,12 @@ function tick(t) {
   board.setAttribute("transform", `translate(1400,${(440 - 260 * (1 - easeBack(bp))).toFixed(1)}) rotate(${(t >= 255 ? sw : 0).toFixed(2)})`);
   boardGlow.setAttribute("opacity", (ramp(t, 257.5, 260) * 0.8 * bo * (0.9 + 0.1 * Math.sin(t * 9))).toFixed(3));
 
+  boardTick(t);
+  vigR.setAttribute("opacity", (1 - 0.8 * boardAmt).toFixed(3));
+  grainEl.style.opacity = (0.10 * (1 - 0.8 * boardAmt)).toFixed(3);
   // walls
   let wi = -1;
-  for (let i = 0; i < 7; i++) if (t >= WALLT[i][0] - 0.2 && t < WALLT[i][1] + 0.25) wi = i;
+  for (let i = 0; i < WALLT.length; i++) if (t >= WALLT[i][0] - 0.2 && t < WALLT[i][1] + 0.25) wi = i;
   if (wi < 0) { wallRoot.setAttribute("opacity", 0); wallDim.setAttribute("opacity", 0); leak.setAttribute("opacity", 0); }
   else {
     const [ts, te] = WALLT[wi];
