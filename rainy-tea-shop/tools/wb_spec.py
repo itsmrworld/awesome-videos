@@ -30,8 +30,8 @@ TIPS = [
     ("সঠিক সময়ে দরজা খুলুন", [("ok", "দুপুর ১টা আর রাত ৮টা থেকে ১১টা"), ("go", "প্রবাসী ক্রেতা হলে তাদের দেশের সময়")]),
     ("দাম খোলাখুলি লিখুন", [("ok", "দাম আর ডেলিভারি চার্জ লিখে দিন"), ("no", "সময় নষ্টকারীরা সরে যাবে"), ("ok", "ইনবক্সে আসবে আসল ক্রেতা")]),
     ("বুস্ট নয়, সেলস অ্যাড", [("no", "শুধু বুস্টে আসে লাইকার"), ("ok", "সঠিক সেলস অবজেক্টিভ"), ("ok", "সঠিক অডিয়েন্স বেছে নিন")]),
-    ("প্রথম ভরসা তৈরি করুন", [("go", "ক্রেতা আগে পেজে উঁকি দেয়"), ("go", "দেখে আর কেউ ভরসা করেছে কি না"), ("no", "ফাঁকা নীরব পেজে সন্দেহ জাগে")]),
-    ("দ্রুত সাড়া দিন", [("ok", "দুই মিনিটে উত্তর দিন"), ("ok", "কুইক রিপ্লাই সাজিয়ে রাখুন"), ("ok", "আসল ভিডিও আর সত্যিকারের রিভিউ"), ("no", "সাজানো ছবির ভরসা নয়")]),
+    ("প্রথম ভরসা তৈরি করুন", [("go", "ক্রেতা আগে পেজে উঁকি দেয়"), ("go", "দেখে আর কেউ ভরসা করেছে কি না")]),
+    ("দ্রুত সাড়া দিন", [("ok", "দুই মিনিটে উত্তর দিন"), ("ok", "কুইক রিপ্লাই সাজিয়ে রাখুন"), ("no", "সাজানো ছবির ভরসা নয়"), ("ok", "আসল ভিডিও আর সত্যিকারের রিভিউ")]),
     ("ব্যাকআপ রাখুন", [("no", "একটাই পার্সোনাল আইডিতে ভরসা"), ("ok", "ভেরিফায়েড বিজনেস ম্যানেজার"), ("ok", "মজবুত অ্যাড অ্যাকাউন্ট")]),
 ]
 KEYS = ["W1", "W2", "W3", "W4", "W5", "W6", "W7"]
@@ -48,50 +48,50 @@ def text(s, x, y, size, color, t0, t1, anchor="start"):
     return {"k": "text", "s": s, "x": x, "y": y, "size": size, "color": color, "anchor": anchor, "t0": round(t0, 2), "t1": round(t1, 2)}
 
 pages = []
-# ---- title page ----
-ts, te = 122.3, T["W1"]["start"]
-it = [text("সাতটি অদৃশ্য দেয়াল", 960, 470, 168, BLUE, ts + 0.9, ts + 2.7, "middle"),
-      path("M300,520 Q700,545 960,520 T1620,525", ts + 2.7, ts + 3.2, ORANGE, 9)]
-for i in range(7):
-    x = 600 + i * 120
-    it.append(path(f"M{x},650 L{x+84},650 L{x+84},730 L{x},730 Z", ts + 3.0 + i * 0.12, ts + 3.4 + i * 0.12, INK, 6))
-    it.append(text(BN[i], x + 42, 712, 56, RED, ts + 3.3 + i * 0.12, ts + 3.55 + i * 0.12, "middle"))
-pages.append({"ts": ts, "te": te, "items": it})
-# ---- seven tips ----
-for i, k in enumerate(KEYS):
-    ts, te = T[k]["start"], T[k]["end"]
-    L = te - ts
+# Timings below come from the exact speech runs of vo/full.mp3 (pauses between phrases), so every
+# drawing starts when the narrator starts saying that very thing.
+# page: ts, te, title_t, [(phrase_start, phrase_end), ...]
+PG = [
+ (125.6, 141.8, 127.2, [(130.42, 134.02), (134.57, 141.69)]),
+ (141.8, 154.8, 142.7, [(144.35, 149.12), (149.29, 154.5)]),
+ (154.8, 165.3, 156.0, [(157.95, 160.48), (160.80, 162.63), (163.01, 164.98)]),
+ (165.3, 177.3, 166.5, [(168.47, 171.9), (172.7, 175.5), (175.67, 177.04)]),
+ (177.3, 186.4, 178.6, [(180.7, 183.9), (184.31, 186.0)]),
+ (186.4, 199.1, 187.6, [(188.9, 192.6), (192.98, 194.32), (194.64, 195.9), (196.0, 198.93)]),
+ (199.1, 211.7, 200.5, [(202.63, 205.65), (205.99, 207.75), (207.75, 208.88)]),
+]
+# ---- title page: while the narrator introduces the seven walls ----
+it = [text("সাতটি অদৃশ্য দেয়াল", 960, 540, 168, BLUE, 123.5, 125.1, "middle"),
+      path("M300,600 Q700,625 960,600 T1620,605", 125.1, 125.5, ORANGE, 9)]
+pages.append({"ts": 122.3, "te": 125.6, "items": it})
+for i, (ts, te, tt, ph) in enumerate(PG):
     title, bullets = TIPS[i]
     it = []
-    # number badge
-    it.append(path(circ(230,230,95), ts + 0.35, ts + 1.0, RED, 8))
-    ev.append([round(ts + 0.35, 2), "pop", 0.3])
-    it.append(text(BN[i], 230, 280, 128, RED, ts + 0.9, ts + 1.4, "middle"))
-    it.append(text(title, 395, 268, 108, BLUE, ts + 1.2, ts + 2.7))
-    it.append(path("M395,310 Q700,326 1000,308 T1500,312", ts + 2.7, ts + 3.2, GREEN, 8))
-    # doodle on the right
-    g = GLYPHS[i]
-    s = 2.4
+    it.append(path(circ(230,230,95), ts + 0.1, ts + 0.7, RED, 8))
+    ev.append([round(ts + 0.1, 2), "pop", 0.3])
+    it.append(text(BN[i], 230, 280, 128, RED, ts + 0.6, ts + 1.0, "middle"))
+    it.append(text(title, 395, 268, 108, BLUE, tt, tt + 1.4))
+    it.append(path("M395,310 Q700,326 1000,308 T1500,312", tt + 1.4, tt + 1.8, GREEN, 8))
+    g = GLYPHS[i]; s = 2.4
     tr = f"translate(1480,690) scale({s})"
+    d0 = te - 0.45 - 1.5
     for j, d in enumerate(g):
-        a = ts + 1.6 + j * 0.55
-        it.append(path(d, a, a + 0.8, [INK, BLUE, ORANGE, INK][j % 4], 7, tr, s))
-    if i in (3, 5):  # boost-for-likes and the staged photo: crossed out in red, the old way
-        pass
+        a = d0 + j * 0.28
+        it.append(path(d, a, a + 0.35, [INK, BLUE, ORANGE, INK][j % 4], 7, tr, s))
     n = len(bullets)
     top = 560 if n <= 3 else 520
     gap = 135 if n <= 3 else 118
-    span = L - 3.4 - 1.5
     for b, (sym, s_txt) in enumerate(bullets):
-        a = ts + 3.3 + span * b / n
+        a, e = ph[b]
         y = top + b * gap
         d, col = SYM[sym]
-        it.append(path(d, a, a + 0.45, col, 9, f"translate(225,{y-24})", 1.0))
-        ev.append([round(a + 0.45, 2), {"ok": "chime", "no": "thud", "go": "tick"}[sym], 0.4])
-        it.append(text(s_txt, 290, y, 62, INK, a + 0.3, a + 1.7))
+        it.append(path(d, a - 0.05, a + 0.35, col, 9, f"translate(225,{y-24})", 1.0))
+        ev.append([round(a + 0.35, 2), {"ok": "chime", "no": "thud", "go": "tick"}[sym], 0.4])
+        t1 = min(e - 0.1, a + 0.45 + 3.4)
+        it.append(text(s_txt, 290, y, 62, INK, a + 0.45, max(t1, a + 1.3)))
     pages.append({"ts": round(ts, 2), "te": round(te, 2), "items": it})
-    ev.append([round(te - 0.55, 2), "erase", 0.55])
-ev.append([round(pages[0]["te"] - 0.55, 2), "erase", 0.55])
+    ev.append([round(te - 0.4, 2), "erase", 0.4])
+ev.append([round(125.6 - 0.4, 2), "erase", 0.4])
 ev.append([122.3, "whoosh", 1.0])
 json.dump({"pages": pages}, open(f"{ROOT}/film/src/wb_spec.json", "w"), ensure_ascii=False)
 json.dump(sorted(ev), open(f"{ROOT}/audio-library/_wb_events.json", "w"))

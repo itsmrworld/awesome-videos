@@ -41,7 +41,7 @@ E("path", { d: "M0,-7 L-16,0 L0,7 Z", fill: "#2a2f3a" }, marker);
 
 let boardAmt = 0;
 function boardTick(t) {
-  const bo = ramp(t, 122.2, 122.9) * (1 - ramp(t, 210.4, 211.1));
+  const bo = ramp(t, 122.2, 122.9) * (1 - ramp(t, 210.9, 211.7));
   boardAmt = bo;
   boardG.setAttribute("opacity", bo.toFixed(3));
   if (bo < 0.002) return;
@@ -52,7 +52,7 @@ function boardTick(t) {
     P.g.setAttribute("display", vis ? "inline" : "none");
     if (!vis) return;
     const last = pi === pageEls.length - 1;
-    const eu = last ? 0 : clamp((t - (P.pg.te - 0.55)) / 0.55);
+    const eu = last ? 0 : clamp((t - (P.pg.te - 0.4)) / 0.4);
     const sx = eu * 2100 - 90;
     if (eu > 0) {
       P.cr.setAttribute("x", sx); P.cr.setAttribute("width", Math.max(0, 1920 - sx));
