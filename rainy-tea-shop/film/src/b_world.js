@@ -35,8 +35,18 @@ function skyline(seed, base, hMin, hMax, color, winP, parent) {
 skyline(21, 790, 160, 420, "#1d2938", 0.10, layers.skyline);
 skyline(33, 800, 90, 260, "#0f1722", 0.14, layers.skyline);
 
+// morning: haze over the skyline, sun and bright clouds (all driven by `dawn` in tick)
+const hazeR = E("rect", { x: X0, y: 330, width: X1 - X0, height: 470, fill: "#dcebf0", opacity: 0 }, layers.skyline);
+const sunG = E("g", { opacity: 0 }, layers.sky);
+E("circle", { cx: 2250, cy: 210, r: 230, fill: "#fff2c4", opacity: 0.28 }, sunG);
+E("circle", { cx: 2250, cy: 210, r: 120, fill: "#fff2c4", opacity: 0.45 }, sunG);
+E("circle", { cx: 2250, cy: 210, r: 62, fill: "#fffbe8" }, sunG);
+const dayCloudG = E("g", { opacity: 0 }, layers.sky);
+{ const r = rng(77); for (let i = 0; i < 16; i++) { const cx = X0 + r() * (X1 - X0), cy = -80 + r() * 260, s = 0.7 + r() * 0.8; [[0, 0, 110], [90, 12, 80], [-85, 14, 75], [40, -22, 70]].forEach(([dx, dy, rx]) => E("ellipse", { cx: cx + dx * s, cy: cy + dy * s, rx: rx * s, ry: rx * s * 0.42, fill: "#ffffff", opacity: 0.85 }, dayCloudG)); } }
+
 // ground
 E("rect", { x: X0, y: GY, width: X1 - X0, height: 700, fill: "url(#road)" }, layers.ground);
+const dayGround = E("rect", { x: X0, y: GY, width: X1 - X0, height: 700, fill: "#c9b79a", opacity: 0 }, layers.ground);
 E("rect", { x: X0, y: GY, width: X1 - X0, height: 62, fill: "#3b4658" }, layers.ground);
 E("rect", { x: X0, y: GY + 58, width: X1 - X0, height: 6, fill: "#222b38" }, layers.ground);
 { const r = rng(77); for (let i = 0; i < 70; i++) { const px = X0 + r() * (X1 - X0), py = GY + 120 + r() * 420; E("ellipse", { cx: px, cy: py, rx: 40 + r() * 120, ry: 5 + r() * 12, fill: "#6e86a3", opacity: 0.10 + r() * 0.12 }, layers.ground); } }

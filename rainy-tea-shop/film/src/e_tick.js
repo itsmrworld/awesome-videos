@@ -180,11 +180,13 @@ function tick(t) {
 
   // time of day
   const night = ramp(t, 92, 100) * (1 - ramp(t, 211, 227));
-  const dawn = ramp(t, 211, 227);
+  const dawn = ramp(t, 211, 219);
   skyDusk.setAttribute("opacity", (1 - Math.max(night, dawn)).toFixed(3));
   skyNight.setAttribute("opacity", night.toFixed(3));
   skyDawn.setAttribute("opacity", dawn.toFixed(3));
   starG.setAttribute("opacity", (night * 0.8).toFixed(3));
+  hazeR.setAttribute("opacity", (0.55 * dawn).toFixed(3)); dayLight.setAttribute("opacity", (0.16 * dawn).toFixed(3)); sunG.setAttribute("opacity", dawn.toFixed(3));
+  dayCloudG.setAttribute("opacity", dawn.toFixed(3)); dayGround.setAttribute("opacity", (0.5 * dawn).toFixed(3));
   cloudG.setAttribute("opacity", (0.55 * (1 - ramp(t, 84, 96)) * (1 - dawn)).toFixed(3));
   winLights.forEach((w, i) => w.setAttribute("opacity", (0.25 + 0.5 * Math.max(night, 0.25) + 0.15 * Math.sin(i * 1.7 + 0.1 * t) * 0.0).toFixed(3)));
   const dk = 0.14 + 0.18 * ramp(t, 40, 48) * (1 - ramp(t, 86, 90)) + 0.22 * night + 0.1 * (1 - dawn) * ramp(t, 100, 110) - 0.14 * dawn;
@@ -194,11 +196,11 @@ function tick(t) {
   const lvL = 0.5 + 0.38 * ramp(t, 44, 50) * (1 - ramp(t, 86, 91)) + 0.5 * ramp(t, 213, 218);
   const lvR = 1.0 - 0.1 * night;
   [[L, lvL], [R, lvR]].forEach(([st, lv]) => {
-    st.dim.setAttribute("opacity", ((1 - lv) * 0.6).toFixed(3));
+    st.dim.setAttribute("opacity", ((1 - lv) * 0.6 * (1 - 0.8 * dawn)).toFixed(3));
     st.wash.setAttribute("opacity", (0.35 + 0.6 * lv).toFixed(3));
-    st.interiorGlow.setAttribute("opacity", (lv * 0.42 * (1 - 0.7 * ramp(k, 1.4, 1.9))).toFixed(3));
+    st.interiorGlow.setAttribute("opacity", (lv * (1 - 0.5 * dawn) * 0.42 * (1 - 0.7 * ramp(k, 1.4, 1.9))).toFixed(3));
     st.refl.setAttribute("opacity", (lv * 0.55).toFixed(3));
-    st.glowEls.forEach((g, i) => g.setAttribute("opacity", (lv * (0.78 + 0.1 * Math.sin(t * 7.3 + i * 1.9 + (st.id === "L" ? 0 : 2)))).toFixed(3)));
+    st.glowEls.forEach((g, i) => g.setAttribute("opacity", (lv * (1 - 0.55 * dawn) * (0.78 + 0.1 * Math.sin(t * 7.3 + i * 1.9 + (st.id === "L" ? 0 : 2)))).toFixed(3)));
     st.bulbs.forEach((b) => b.el.setAttribute("fill", mixc("#7a6a52", "#fff0c4", lv)));
   });
   // wall clock hands (slowly turning for the ticking)
@@ -207,8 +209,8 @@ function tick(t) {
     st.clockM.setAttribute("d", `M${st.clockX},${st.clockY} L${st.clockX + Math.sin(m) * 17},${st.clockY - Math.cos(m) * 17}`);
     st.clockH.setAttribute("d", `M${st.clockX},${st.clockY} L${st.clockX + Math.sin(a + 2.6) * 11},${st.clockY - Math.cos(a + 2.6) * 11}`);
   });
-  lampGlow.setAttribute("opacity", (0.3 + 0.25 * night + 0.03 * Math.sin(t * 9)).toFixed(3));
-  wetShine.setAttribute("opacity", (0.07 + 0.08 * ramp(t, 88, 96) * (1 - dawn * 0.4)).toFixed(3));
+  lampGlow.setAttribute("opacity", ((0.3 + 0.25 * night + 0.03 * Math.sin(t * 9)) * (1 - dawn)).toFixed(3));
+  wetShine.setAttribute("opacity", ((0.07 + 0.08 * ramp(t, 88, 96)) * (1 - dawn)).toFixed(3));
 
   // rain
   const rin = t < 44 ? 1 : t < 70 ? 0.7 : t < 88 ? 0.55 : 0.55 * (1 - ramp(t, 88, 95.5));
@@ -298,7 +300,7 @@ function tick(t) {
   boardGlow.setAttribute("opacity", (ramp(t, 257.5, 260) * 0.8 * bo * (0.9 + 0.1 * Math.sin(t * 9))).toFixed(3));
 
   boardTick(t);
-  vigR.setAttribute("opacity", (1 - 0.8 * boardAmt).toFixed(3));
+  vigR.setAttribute("opacity", (1 - 0.8 * boardAmt) * (1 - 0.55 * dawn).toFixed(3));
   grainEl.style.opacity = (0.10 * (1 - 0.8 * boardAmt)).toFixed(3);
   // walls
   let wi = -1;

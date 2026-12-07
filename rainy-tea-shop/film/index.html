@@ -30,7 +30,7 @@
           <radialGradient id="gGold"><stop offset="0" stop-color="#fff0c0" stop-opacity="1"/><stop offset="0.5" stop-color="#ffc060" stop-opacity="0.55"/><stop offset="1" stop-color="#ff9a30" stop-opacity="0"/></radialGradient>
           <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17233a"/><stop offset="0.6" stop-color="#32465f"/><stop offset="1" stop-color="#5a6f86"/></linearGradient>
           <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04070f"/><stop offset="0.7" stop-color="#0d1829"/><stop offset="1" stop-color="#1b2c45"/></linearGradient>
-          <linearGradient id="skyDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b5a86"/><stop offset="0.5" stop-color="#e59a72"/><stop offset="0.85" stop-color="#ffd08a"/><stop offset="1" stop-color="#ffe3ae"/></linearGradient>
+          <linearGradient id="skyDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa8e0"/><stop offset="0.45" stop-color="#a9d8f2"/><stop offset="0.8" stop-color="#ffeabf"/><stop offset="1" stop-color="#fff3d6"/></linearGradient>
           <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232d3b"/><stop offset="1" stop-color="#0c1018"/></linearGradient>
           <linearGradient id="reflWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb256" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb256" stop-opacity="0"/></linearGradient>
           <clipPath id="archClip"><path d="M-280,720 L-280,-120 Q-280,-340 0,-340 Q280,-340 280,-120 L280,720 Z"/></clipPath>
@@ -226,8 +226,18 @@ function skyline(seed, base, hMin, hMax, color, winP, parent) {
 skyline(21, 790, 160, 420, "#1d2938", 0.10, layers.skyline);
 skyline(33, 800, 90, 260, "#0f1722", 0.14, layers.skyline);
 
+// morning: haze over the skyline, sun and bright clouds (all driven by `dawn` in tick)
+const hazeR = E("rect", { x: X0, y: 330, width: X1 - X0, height: 470, fill: "#dcebf0", opacity: 0 }, layers.skyline);
+const sunG = E("g", { opacity: 0 }, layers.sky);
+E("circle", { cx: 2250, cy: 210, r: 230, fill: "#fff2c4", opacity: 0.28 }, sunG);
+E("circle", { cx: 2250, cy: 210, r: 120, fill: "#fff2c4", opacity: 0.45 }, sunG);
+E("circle", { cx: 2250, cy: 210, r: 62, fill: "#fffbe8" }, sunG);
+const dayCloudG = E("g", { opacity: 0 }, layers.sky);
+{ const r = rng(77); for (let i = 0; i < 16; i++) { const cx = X0 + r() * (X1 - X0), cy = -80 + r() * 260, s = 0.7 + r() * 0.8; [[0, 0, 110], [90, 12, 80], [-85, 14, 75], [40, -22, 70]].forEach(([dx, dy, rx]) => E("ellipse", { cx: cx + dx * s, cy: cy + dy * s, rx: rx * s, ry: rx * s * 0.42, fill: "#ffffff", opacity: 0.85 }, dayCloudG)); } }
+
 // ground
 E("rect", { x: X0, y: GY, width: X1 - X0, height: 700, fill: "url(#road)" }, layers.ground);
+const dayGround = E("rect", { x: X0, y: GY, width: X1 - X0, height: 700, fill: "#c9b79a", opacity: 0 }, layers.ground);
 E("rect", { x: X0, y: GY, width: X1 - X0, height: 62, fill: "#3b4658" }, layers.ground);
 E("rect", { x: X0, y: GY + 58, width: X1 - X0, height: 6, fill: "#222b38" }, layers.ground);
 { const r = rng(77); for (let i = 0; i < 70; i++) { const px = X0 + r() * (X1 - X0), py = GY + 120 + r() * 420; E("ellipse", { cx: px, cy: py, rx: 40 + r() * 120, ry: 5 + r() * 12, fill: "#6e86a3", opacity: 0.10 + r() * 0.12 }, layers.ground); } }
@@ -594,6 +604,9 @@ function boardTick(t) {
   }
 }
 
+const dayLight = E("rect", { x: 0, y: 0, width: 1920, height: 1080, fill: "#ffe7b0", opacity: 0, style: "mix-blend-mode:screen" }, overSvg);
+overSvg.insertBefore(dayLight, document.getElementById("vigR"));
+
 // ---------- camera ----------
 const CAM = [
   [0, 3060, 640, 1.0], [8, 2880, 640, 1.04], [17, 2380, 650, 1.12], [26, 2160, 650, 1.22], [34, 2000, 650, 1.32],
@@ -776,11 +789,13 @@ function tick(t) {
 
   // time of day
   const night = ramp(t, 92, 100) * (1 - ramp(t, 211, 227));
-  const dawn = ramp(t, 211, 227);
+  const dawn = ramp(t, 211, 219);
   skyDusk.setAttribute("opacity", (1 - Math.max(night, dawn)).toFixed(3));
   skyNight.setAttribute("opacity", night.toFixed(3));
   skyDawn.setAttribute("opacity", dawn.toFixed(3));
   starG.setAttribute("opacity", (night * 0.8).toFixed(3));
+  hazeR.setAttribute("opacity", (0.55 * dawn).toFixed(3)); dayLight.setAttribute("opacity", (0.16 * dawn).toFixed(3)); sunG.setAttribute("opacity", dawn.toFixed(3));
+  dayCloudG.setAttribute("opacity", dawn.toFixed(3)); dayGround.setAttribute("opacity", (0.5 * dawn).toFixed(3));
   cloudG.setAttribute("opacity", (0.55 * (1 - ramp(t, 84, 96)) * (1 - dawn)).toFixed(3));
   winLights.forEach((w, i) => w.setAttribute("opacity", (0.25 + 0.5 * Math.max(night, 0.25) + 0.15 * Math.sin(i * 1.7 + 0.1 * t) * 0.0).toFixed(3)));
   const dk = 0.14 + 0.18 * ramp(t, 40, 48) * (1 - ramp(t, 86, 90)) + 0.22 * night + 0.1 * (1 - dawn) * ramp(t, 100, 110) - 0.14 * dawn;
@@ -790,11 +805,11 @@ function tick(t) {
   const lvL = 0.5 + 0.38 * ramp(t, 44, 50) * (1 - ramp(t, 86, 91)) + 0.5 * ramp(t, 213, 218);
   const lvR = 1.0 - 0.1 * night;
   [[L, lvL], [R, lvR]].forEach(([st, lv]) => {
-    st.dim.setAttribute("opacity", ((1 - lv) * 0.6).toFixed(3));
+    st.dim.setAttribute("opacity", ((1 - lv) * 0.6 * (1 - 0.8 * dawn)).toFixed(3));
     st.wash.setAttribute("opacity", (0.35 + 0.6 * lv).toFixed(3));
-    st.interiorGlow.setAttribute("opacity", (lv * 0.42 * (1 - 0.7 * ramp(k, 1.4, 1.9))).toFixed(3));
+    st.interiorGlow.setAttribute("opacity", (lv * (1 - 0.5 * dawn) * 0.42 * (1 - 0.7 * ramp(k, 1.4, 1.9))).toFixed(3));
     st.refl.setAttribute("opacity", (lv * 0.55).toFixed(3));
-    st.glowEls.forEach((g, i) => g.setAttribute("opacity", (lv * (0.78 + 0.1 * Math.sin(t * 7.3 + i * 1.9 + (st.id === "L" ? 0 : 2)))).toFixed(3)));
+    st.glowEls.forEach((g, i) => g.setAttribute("opacity", (lv * (1 - 0.55 * dawn) * (0.78 + 0.1 * Math.sin(t * 7.3 + i * 1.9 + (st.id === "L" ? 0 : 2)))).toFixed(3)));
     st.bulbs.forEach((b) => b.el.setAttribute("fill", mixc("#7a6a52", "#fff0c4", lv)));
   });
   // wall clock hands (slowly turning for the ticking)
@@ -803,8 +818,8 @@ function tick(t) {
     st.clockM.setAttribute("d", `M${st.clockX},${st.clockY} L${st.clockX + Math.sin(m) * 17},${st.clockY - Math.cos(m) * 17}`);
     st.clockH.setAttribute("d", `M${st.clockX},${st.clockY} L${st.clockX + Math.sin(a + 2.6) * 11},${st.clockY - Math.cos(a + 2.6) * 11}`);
   });
-  lampGlow.setAttribute("opacity", (0.3 + 0.25 * night + 0.03 * Math.sin(t * 9)).toFixed(3));
-  wetShine.setAttribute("opacity", (0.07 + 0.08 * ramp(t, 88, 96) * (1 - dawn * 0.4)).toFixed(3));
+  lampGlow.setAttribute("opacity", ((0.3 + 0.25 * night + 0.03 * Math.sin(t * 9)) * (1 - dawn)).toFixed(3));
+  wetShine.setAttribute("opacity", ((0.07 + 0.08 * ramp(t, 88, 96)) * (1 - dawn)).toFixed(3));
 
   // rain
   const rin = t < 44 ? 1 : t < 70 ? 0.7 : t < 88 ? 0.55 : 0.55 * (1 - ramp(t, 88, 95.5));
@@ -894,7 +909,7 @@ function tick(t) {
   boardGlow.setAttribute("opacity", (ramp(t, 257.5, 260) * 0.8 * bo * (0.9 + 0.1 * Math.sin(t * 9))).toFixed(3));
 
   boardTick(t);
-  vigR.setAttribute("opacity", (1 - 0.8 * boardAmt).toFixed(3));
+  vigR.setAttribute("opacity", (1 - 0.8 * boardAmt) * (1 - 0.55 * dawn).toFixed(3));
   grainEl.style.opacity = (0.10 * (1 - 0.8 * boardAmt)).toFixed(3);
   // walls
   let wi = -1;

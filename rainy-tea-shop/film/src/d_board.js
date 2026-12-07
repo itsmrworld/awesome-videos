@@ -89,3 +89,6 @@ function boardTick(t) {
     marker.setAttribute("opacity", 0);
   }
 }
+
+const dayLight = E("rect", { x: 0, y: 0, width: 1920, height: 1080, fill: "#ffe7b0", opacity: 0, style: "mix-blend-mode:screen" }, overSvg);
+overSvg.insertBefore(dayLight, document.getElementById("vigR"));
