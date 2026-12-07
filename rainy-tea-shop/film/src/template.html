@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Tiro Bangla"; src: url("assets/fonts/TiroBangla-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Hind Siliguri"; src: url("assets/fonts/HindSiliguri-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Hind Siliguri"; src: url("assets/fonts/HindSiliguri-700.woff2") format("woff2"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #05080f; }
+      #root { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #05080f; }
+      #root > svg, #root > canvas, #root > div { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #grain { opacity: 0.10; mix-blend-mode: overlay; pointer-events: none; }
+      #vig { background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 52%, rgba(2,4,10,0.62) 100%); pointer-events: none; }
+      #fade { background: #05080f; opacity: 1; pointer-events: none; }
+      .bn { font-family: "Tiro Bangla", "Hind Siliguri", serif; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="292.32" data-width="1920" data-height="1080">
+      <svg id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gWarm"><stop offset="0" stop-color="#ffe2a8" stop-opacity="0.95"/><stop offset="0.35" stop-color="#ffa94d" stop-opacity="0.45"/><stop offset="1" stop-color="#ff8a2b" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gCool"><stop offset="0" stop-color="#d6ecff" stop-opacity="0.9"/><stop offset="0.4" stop-color="#7fb8ff" stop-opacity="0.35"/><stop offset="1" stop-color="#4a8cff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gGold"><stop offset="0" stop-color="#fff0c0" stop-opacity="1"/><stop offset="0.5" stop-color="#ffc060" stop-opacity="0.55"/><stop offset="1" stop-color="#ff9a30" stop-opacity="0"/></radialGradient>
+          <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17233a"/><stop offset="0.6" stop-color="#32465f"/><stop offset="1" stop-color="#5a6f86"/></linearGradient>
+          <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04070f"/><stop offset="0.7" stop-color="#0d1829"/><stop offset="1" stop-color="#1b2c45"/></linearGradient>
+          <linearGradient id="skyDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b5a86"/><stop offset="0.5" stop-color="#e59a72"/><stop offset="0.85" stop-color="#ffd08a"/><stop offset="1" stop-color="#ffe3ae"/></linearGradient>
+          <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232d3b"/><stop offset="1" stop-color="#0c1018"/></linearGradient>
+          <linearGradient id="reflWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb256" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb256" stop-opacity="0"/></linearGradient>
+          <clipPath id="archClip"><path d="M-280,720 L-280,-120 Q-280,-340 0,-340 Q280,-340 280,-120 L280,720 Z"/></clipPath>
+          <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+          <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+        </defs>
+        <g id="cam"><g id="world"></g></g>
+      </svg>
+      <canvas id="rain" width="1920" height="1080"></canvas>
+      <svg id="over" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="vigG" cx="0.5" cy="0.48" r="0.75"><stop offset="0.55" stop-color="#02040a" stop-opacity="0"/><stop offset="1" stop-color="#02040a" stop-opacity="0.62"/></radialGradient></defs><g id="walls"></g><g id="ui"></g><rect id="vigR" x="0" y="0" width="1920" height="1080" fill="url(#vigG)"/><rect id="fadeR" x="0" y="0" width="1920" height="1080" fill="#05080f" opacity="1"/></svg>
+      <canvas id="grain" width="480" height="270"></canvas>
+      <audio id="mix" src="assets/audio/mix.mp3" data-start="0" data-duration="292.32" data-volume="1"></audio>
+    </div>
+    <script>
+/*WORLD_JS*/
+    </script>
+  </body>
+</html>

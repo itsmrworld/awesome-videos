@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Tiro Bangla"; src: url("assets/fonts/TiroBangla-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Hind Siliguri"; src: url("assets/fonts/HindSiliguri-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Hind Siliguri"; src: url("assets/fonts/HindSiliguri-700.woff2") format("woff2"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #05080f; }
+      #root { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #05080f; }
+      #root > svg, #root > canvas, #root > div { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #grain { opacity: 0.10; mix-blend-mode: overlay; pointer-events: none; }
+      #vig { background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 52%, rgba(2,4,10,0.62) 100%); pointer-events: none; }
+      #fade { background: #05080f; opacity: 1; pointer-events: none; }
+      .bn { font-family: "Tiro Bangla", "Hind Siliguri", serif; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="292.32" data-width="1920" data-height="1080">
+      <svg id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gWarm"><stop offset="0" stop-color="#ffe2a8" stop-opacity="0.95"/><stop offset="0.35" stop-color="#ffa94d" stop-opacity="0.45"/><stop offset="1" stop-color="#ff8a2b" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gCool"><stop offset="0" stop-color="#d6ecff" stop-opacity="0.9"/><stop offset="0.4" stop-color="#7fb8ff" stop-opacity="0.35"/><stop offset="1" stop-color="#4a8cff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gGold"><stop offset="0" stop-color="#fff0c0" stop-opacity="1"/><stop offset="0.5" stop-color="#ffc060" stop-opacity="0.55"/><stop offset="1" stop-color="#ff9a30" stop-opacity="0"/></radialGradient>
+          <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17233a"/><stop offset="0.6" stop-color="#32465f"/><stop offset="1" stop-color="#5a6f86"/></linearGradient>
+          <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04070f"/><stop offset="0.7" stop-color="#0d1829"/><stop offset="1" stop-color="#1b2c45"/></linearGradient>
+          <linearGradient id="skyDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b5a86"/><stop offset="0.5" stop-color="#e59a72"/><stop offset="0.85" stop-color="#ffd08a"/><stop offset="1" stop-color="#ffe3ae"/></linearGradient>
+          <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232d3b"/><stop offset="1" stop-color="#0c1018"/></linearGradient>
+          <linearGradient id="reflWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb256" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb256" stop-opacity="0"/></linearGradient>
+          <clipPath id="archClip"><path d="M-280,720 L-280,-120 Q-280,-340 0,-340 Q280,-340 280,-120 L280,720 Z"/></clipPath>
+          <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+          <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+        </defs>
+        <g id="cam"><g id="world"></g></g>
+      </svg>
+      <canvas id="rain" width="1920" height="1080"></canvas>
+      <svg id="over" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="vigG" cx="0.5" cy="0.48" r="0.75"><stop offset="0.55" stop-color="#02040a" stop-opacity="0"/><stop offset="1" stop-color="#02040a" stop-opacity="0.62"/></radialGradient></defs><g id="walls"></g><g id="ui"></g><rect id="vigR" x="0" y="0" width="1920" height="1080" fill="url(#vigG)"/><rect id="fadeR" x="0" y="0" width="1920" height="1080" fill="#05080f" opacity="1"/></svg>
+      <canvas id="grain" width="480" height="270"></canvas>
+      <audio id="mix" src="assets/audio/mix.mp3" data-start="0" data-duration="292.32" data-volume="1"></audio>
+    </div>
+    <script>
+// ---------- helpers ----------
+const NS = "http://www.w3.org/2000/svg";
+const W = 1920, H = 1080, DUR = 292.32, GY = 800;
+function E(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ramp = (t, t0, t1, a = 0, b = 1) => a + (b - a) * sm((t - t0) / (t1 - t0));
+const lin = (t, t0, t1, a = 0, b = 1) => a + (b - a) * clamp((t - t0) / (t1 - t0));
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeBack = (x) => { x = clamp(x); const c = 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// Hermite spline through keyframes [[t, v0, v1, ...], ...] — continuous camera velocity
+function spline(t, K) {
+  const n = K.length;
+  if (t <= K[0][0]) return K[0].slice(1);
+  if (t >= K[n - 1][0]) return K[n - 1].slice(1);
+  let i = 0;
+  while (t > K[i + 1][0]) i++;
+  const k0 = K[i], k1 = K[i + 1];
+  const dt = k1[0] - k0[0];
+  const u = (t - k0[0]) / dt, u2 = u * u, u3 = u2 * u;
+  const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+  const out = [];
+  for (let c = 1; c < k0.length; c++) {
+    const pm = i > 0 ? (k1[c] - K[i - 1][c]) / (k1[0] - K[i - 1][0]) : 0;
+    const pn = i + 2 < n ? (K[i + 2][c] - k0[c]) / (K[i + 2][0] - k0[0]) : 0;
+    out.push(h00 * k0[c] + h10 * dt * pm + h01 * k1[c] + h11 * dt * pn);
+  }
+  return out;
+}
+function mixc(a, b, u) {
+  const p = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const A = p(a), B = p(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join("");
+}
+
+// ---------- faceless person ----------
+// feet at (0,0), up is negative y. No eyes, nose or mouth — ever.
+function makePerson(parent, o) {
+  const g = E("g", {}, parent);
+  const body = E("g", {}, g);
+  const lw = 26;
+  const legB = E("path", { fill: "none", stroke: mixc(o.pants, "#000000", 0.25), "stroke-width": lw, "stroke-linecap": "round" }, body);
+  const legF = E("path", { fill: "none", stroke: o.pants, "stroke-width": lw, "stroke-linecap": "round" }, body);
+  const upper = E("g", {}, body);
+  const armB = E("path", { fill: "none", stroke: mixc(o.shirt, "#000000", 0.28), "stroke-width": 20, "stroke-linecap": "round", "stroke-linejoin": "round" }, upper);
+  const handB = E("circle", { r: 10, fill: o.skin, opacity: 0.85 }, upper);
+  const torso = E("path", { d: "M-36,-203 Q-40,-221 -18,-223 L18,-223 Q40,-221 36,-203 L31,-112 Q0,-100 -31,-112 Z", fill: o.shirt }, upper);
+  if (o.apron) E("path", { d: "M-23,-192 L23,-192 L26,-102 Q0,-94 -26,-102 Z", fill: o.apron }, upper);
+  if (o.strap) E("path", { d: "M-34,-203 L-24,-210 L36,-112 L24,-106 Z", fill: o.strap }, upper);
+  if (o.scarf) E("path", { d: "M-34,-208 Q-6,-186 30,-214 L38,-201 Q2,-168 -30,-190 Z", fill: o.scarf }, upper);
+  if (o.scarf) for (let i = 0; i < 4; i++) E("path", { d: `M${-26 + i * 14},-200 L${-20 + i * 14},-182`, stroke: "#f0d6a0", "stroke-width": 2, opacity: 0.5 }, upper);
+  const head = E("g", {}, upper);
+  E("rect", { x: -9, y: -238, width: 18, height: 22, rx: 6, fill: mixc(o.skin, "#000000", 0.12) }, head);
+  const skull = E("ellipse", { cx: 0, cy: -252, rx: 25, ry: 28, fill: o.skin }, head);
+  if (o.cap) {
+    E("path", { d: "M-26,-258 Q0,-300 26,-258 L25,-250 Q0,-258 -25,-250 Z", fill: o.cap }, head);
+    E("rect", { x: -25.5, y: -254, width: 51, height: 5, fill: mixc(o.cap, "#ffffff", 0.15) }, head);
+  } else {
+    E("path", { d: "M-26.5,-248 Q-30,-288 0,-288 Q30,-288 26.5,-248 Q22,-236 0,-232 Q-22,-236 -26.5,-248 Z", fill: o.hair || "#15110e" }, head);
+  }
+  const rim = E("path", { d: "M24,-262 Q30,-246 20,-230", fill: "none", stroke: "#ffbf6a", "stroke-width": 3, opacity: o.rim == null ? 0.0 : o.rim, "stroke-linecap": "round" }, head);
+  const armF = E("path", { fill: "none", stroke: o.shirt, "stroke-width": 20, "stroke-linecap": "round", "stroke-linejoin": "round" }, upper);
+  const handF = E("circle", { r: 10.5, fill: o.skin }, upper);
+  const held = E("g", { opacity: 0 }, upper); // optional cup in the front hand
+  E("path", { d: "M-9,-8 L9,-8 L7,10 Q0,13 -7,10 Z", fill: "#f1e7d3" }, held);
+  const P = {
+    g, o,
+    set(s) {
+      const sc = s.sc || 1, fl = s.face === "l" ? -1 : 1;
+      g.setAttribute("transform", `translate(${s.x.toFixed(1)},${s.y.toFixed(1)}) scale(${sc})`);
+      body.setAttribute("transform", `scale(${fl},1)`);
+      const prof = s.face === "l" || s.face === "r";
+      torso.setAttribute("transform", `scale(${prof ? 0.8 : 1},1)`);
+      const sit = !!s.sit;
+      const hipY = sit ? -70 : -118;
+      const sh = sit ? 48 : 0;
+      const bob = s.bob || 0;
+      upper.setAttribute("transform", `translate(0,${(sh + bob).toFixed(2)}) rotate(${(s.lean || 0).toFixed(2)},0,-118)`);
+      head.setAttribute("transform", `translate(${(s.hx || 0).toFixed(1)},0) rotate(${(s.tilt || 0).toFixed(2)},0,-236)`);
+      rim.setAttribute("opacity", s.rim == null ? (o.rim == null ? 0 : o.rim) : s.rim);
+      const k = prof ? 0.8 : 1;
+      // legs
+      if (sit) {
+        legF.setAttribute("d", `M${6 * k},-72 L${58 * k},-72 L${60 * k},-2`);
+        legB.setAttribute("d", `M${-6 * k},-72 L${44 * k},-76 L${46 * k},-2`);
+      } else {
+        const ph = s.walk == null ? null : s.walk;
+        const run = s.run ? 1.35 : 1;
+        const swing = ph == null ? 0 : Math.sin(ph) * 30 * run;
+        const lift = ph == null ? 0 : Math.max(0, Math.cos(ph)) * 15 * run;
+        const swing2 = ph == null ? 0 : -Math.sin(ph) * 30 * run;
+        const lift2 = ph == null ? 0 : Math.max(0, -Math.cos(ph)) * 15 * run;
+        const sp = 11 * k;
+        legF.setAttribute("d", `M${sp},-118 Q${sp + swing * 0.5 + 6},-62 ${sp + swing},${-lift}`);
+        legB.setAttribute("d", `M${-sp},-118 Q${-sp + swing2 * 0.5 + 6},-62 ${-sp + swing2},${-lift2}`);
+      }
+      // arms: shoulders at (±32k,-206)
+      const aw = s.walk == null ? 0 : Math.sin(s.walk) * 24 * (s.run ? 1.3 : 1);
+      const hF = s.armF || [30 * k + aw * 0.4, -126 + Math.abs(aw) * 0.15];
+      const hB = s.armB || [-30 * k - aw * 0.4, -126 + Math.abs(aw) * 0.15];
+      const sF = [30 * k, -206], sB = [-30 * k, -206];
+      const el = (sp0, hp, sgn) => `M${sp0[0]},${sp0[1]} Q${(sp0[0] + hp[0]) / 2 + sgn * 10},${(sp0[1] + hp[1]) / 2 + 12} ${hp[0]},${hp[1]}`;
+      armF.setAttribute("d", el(sF, hF, 1));
+      armB.setAttribute("d", el(sB, hB, -1));
+      handF.setAttribute("cx", hF[0]); handF.setAttribute("cy", hF[1]);
+      handB.setAttribute("cx", hB[0]); handB.setAttribute("cy", hB[1]);
+      held.setAttribute("transform", `translate(${hF[0]},${hF[1] - 6})`);
+      held.setAttribute("opacity", s.cup ? 1 : 0);
+    },
+  };
+  return P;
+}
+
+// ---------- steam ----------
+function makeSteam(parent, n, color) {
+  const arr = [];
+  for (let i = 0; i < n; i++) arr.push(E("path", { fill: "none", stroke: color || "#f3ece0", "stroke-width": 5, "stroke-linecap": "round", opacity: 0 }, parent));
+  return {
+    set(t, x, y, amt, h) {
+      h = h || 90;
+      arr.forEach((p, i) => {
+        const ph = (t * 0.55 + i / n) % 1;
+        const yy = y - ph * h;
+        const sw = Math.sin(t * 1.7 + i * 2.1) * 9;
+        p.setAttribute("d", `M${x + i * 7 - 7 + sw * 0.2},${y - ph * h * 0.2} C${x + sw + i * 7 - 7},${yy + 22} ${x - sw + i * 7},${yy + 10} ${x + sw * 0.5 + i * 7 - 7},${yy}`);
+        p.setAttribute("opacity", (Math.sin(ph * Math.PI) * 0.5 * amt).toFixed(3));
+      });
+    },
+  };
+}
+
+// ---------- world ----------
+const world = document.getElementById("world");
+const cam = document.getElementById("cam");
+const X0 = -1600, X1 = 6800;
+const layers = {};
+
+["sky", "skyline", "ground", "refl", "closed", "stallBack", "stallIn", "stallFront", "ppl", "shelter", "dark", "glow", "drips"].forEach((k) => (layers[k] = E("g", { id: "L_" + k }, world)));
+
+// sky
+const skyDusk = E("rect", { x: X0, y: -900, width: X1 - X0, height: 1720, fill: "url(#skyDusk)" }, layers.sky);
+const skyNight = E("rect", { x: X0, y: -900, width: X1 - X0, height: 1720, fill: "url(#skyNight)", opacity: 0 }, layers.sky);
+const skyDawn = E("rect", { x: X0, y: -900, width: X1 - X0, height: 1720, fill: "url(#skyDawn)", opacity: 0 }, layers.sky);
+// stars for the night
+const starG = E("g", { opacity: 0 }, layers.sky);
+{ const r = rng(5); for (let i = 0; i < 90; i++) E("circle", { cx: X0 + r() * (X1 - X0), cy: -700 + r() * 900, r: 0.8 + r() * 1.3, fill: "#dfeaff", opacity: 0.25 + r() * 0.5 }, starG); }
+// low rain clouds (dusk)
+const cloudG = E("g", { opacity: 0.55 }, layers.sky);
+{ const r = rng(9); for (let i = 0; i < 26; i++) E("ellipse", { cx: X0 + r() * (X1 - X0), cy: -200 + r() * 330, rx: 260 + r() * 340, ry: 40 + r() * 60, fill: "#1a2434", opacity: 0.35 }, cloudG); }
+
+// skyline: two depth layers
+const winLights = [];
+function skyline(seed, base, hMin, hMax, color, winP, parent) {
+  const r = rng(seed);
+  let x = X0;
+  while (x < X1) {
+    const w = 90 + r() * 120, h = hMin + r() * (hMax - hMin);
+    E("rect", { x, y: base - h, width: w, height: h + 40, fill: color }, parent);
+    if (r() < 0.35) E("rect", { x: x + w * 0.4, y: base - h - 30, width: 6, height: 30, fill: color }, parent);
+    for (let wy = base - h + 18; wy < base - 18; wy += 26)
+      for (let wx = x + 10; wx < x + w - 14; wx += 22)
+        if (r() < winP) { const el = E("rect", { x: wx, y: wy, width: 8, height: 12, fill: "#ffcf80", opacity: 0.55 }, parent); winLights.push(el); }
+    x += w + 4 + r() * 10;
+  }
+}
+skyline(21, 790, 160, 420, "#1d2938", 0.10, layers.skyline);
+skyline(33, 800, 90, 260, "#0f1722", 0.14, layers.skyline);
+
+// ground
+E("rect", { x: X0, y: GY, width: X1 - X0, height: 700, fill: "url(#road)" }, layers.ground);
+E("rect", { x: X0, y: GY, width: X1 - X0, height: 62, fill: "#3b4658" }, layers.ground);
+E("rect", { x: X0, y: GY + 58, width: X1 - X0, height: 6, fill: "#222b38" }, layers.ground);
+{ const r = rng(77); for (let i = 0; i < 70; i++) { const px = X0 + r() * (X1 - X0), py = GY + 120 + r() * 420; E("ellipse", { cx: px, cy: py, rx: 40 + r() * 120, ry: 5 + r() * 12, fill: "#6e86a3", opacity: 0.10 + r() * 0.12 }, layers.ground); } }
+const wetShine = E("rect", { x: X0, y: GY + 62, width: X1 - X0, height: 400, fill: "#7a93b3", opacity: 0.0 }, layers.ground);
+
+// ---------- stalls ----------
+const stalls = {};
+function makeStall(id, x0, w, o) {
+  const back = E("g", { transform: `translate(${x0},0)` }, layers.stallBack);
+  const inn = E("g", { transform: `translate(${x0},0)` }, layers.stallIn);
+  const front = E("g", { transform: `translate(${x0},0)` }, layers.stallFront);
+  E("rect", { x: 0, y: 440, width: w, height: 360, fill: "#2b1d16" }, back);
+  for (let i = 0; i < 10; i++) E("rect", { x: i * (w / 10), y: 440, width: 2, height: 360, fill: "#1c120d", opacity: 0.8 }, back);
+  // interior warm wash
+  const wash = E("ellipse", { cx: w * 0.5, cy: 600, rx: w * 0.62, ry: 230, fill: "url(#gWarm)", opacity: 0.8 }, back);
+  // shelves + jars
+  const r = rng(o.seed);
+  const jarCols = ["#d9a04a", "#b8493a", "#e8d8a8", "#7a9a6a", "#c9783a", "#e0b080"];
+  for (let row = 0; row < 2; row++) {
+    const sy = 520 + row * 92;
+    E("rect", { x: 24, y: sy, width: w - 48, height: 8, fill: "#4b3626" }, back);
+    for (let jx = 36; jx < w - 70; jx += 44 + r() * 14) {
+      const jh = 36 + r() * 24, c = jarCols[Math.floor(r() * jarCols.length)];
+      E("rect", { x: jx, y: sy - jh, width: 32, height: jh, rx: 5, fill: c, opacity: 0.92 }, back);
+      E("rect", { x: jx + 2, y: sy - jh - 6, width: 28, height: 7, rx: 2, fill: "#3a2a1e" }, back);
+    }
+  }
+  // wall clock
+  const clockX = w - 80, clockY = 480;
+  E("circle", { cx: clockX, cy: clockY, r: 27, fill: "#efe6d2", stroke: "#3a2a1e", "stroke-width": 5 }, back);
+  const clockH = E("path", { d: `M${clockX},${clockY} L${clockX},${clockY - 17}`, stroke: "#2a1d16", "stroke-width": 3, "stroke-linecap": "round" }, back);
+  const clockM = E("path", { d: `M${clockX},${clockY} L${clockX + 14},${clockY + 4}`, stroke: "#2a1d16", "stroke-width": 2.4, "stroke-linecap": "round" }, back);
+  // dim overlay inside the stall
+  const dim = E("rect", { x: 0, y: 440, width: w, height: 360, fill: "#05080f", opacity: 0 }, inn);
+  // stove + kettle spot
+  E("rect", { x: 70, y: 676, width: 92, height: 14, rx: 3, fill: "#222" }, front);
+  // counter
+  E("rect", { x: -12, y: 690, width: w + 24, height: 112, fill: "#6a4630" }, front);
+  for (let i = 0; i < 7; i++) E("rect", { x: -12 + i * ((w + 24) / 7), y: 696, width: 2, height: 100, fill: "#4a2f1e", opacity: 0.8 }, front);
+  E("rect", { x: -14, y: 682, width: w + 28, height: 14, rx: 3, fill: "#9c6f48" }, front);
+  E("rect", { x: -14, y: 782, width: w + 28, height: 18, fill: "#3e281a" }, front);
+  // posts
+  E("rect", { x: -16, y: 392, width: 24, height: 410, fill: "#3b2818" }, front);
+  E("rect", { x: w - 8, y: 392, width: 24, height: 410, fill: "#3b2818" }, front);
+  // tin roof
+  E("path", { d: `M${-58},448 L${w + 58},448 L${w + 34},378 L${-34},378 Z`, fill: "#5a6168" }, front);
+  for (let i = 0; i < 20; i++) E("path", { d: `M${-50 + i * ((w + 100) / 20)},448 L${-26 + i * ((w + 52) / 20)},380`, stroke: "#3c4249", "stroke-width": 3, opacity: 0.7 }, front);
+  E("rect", { x: -60, y: 446, width: w + 120, height: 9, fill: "#2a2f35" }, front);
+  // sign board with Bengali "চা"
+  E("path", { d: `M${w / 2 - 70},458 L${w / 2 - 70},470 M${w / 2 + 70},458 L${w / 2 + 70},470`, stroke: "#2a1d16", "stroke-width": 3 }, front);
+  E("rect", { x: w / 2 - 82, y: 468, width: 164, height: 64, rx: 6, fill: o.sign }, front);
+  E("rect", { x: w / 2 - 78, y: 472, width: 156, height: 56, rx: 4, fill: "none", stroke: "#2a1d16", "stroke-width": 2, opacity: 0.6 }, front);
+  const tx = E("text", { x: w / 2, y: 518, "text-anchor": "middle", "font-size": 54, fill: "#120b07", class: "bn", "data-layout-ignore": "true" }, front);
+  tx.textContent = "চা";
+  // bulbs along the roof edge
+  const bulbs = [];
+  for (let i = 0; i < 5; i++) {
+    const bx = 30 + i * ((w - 60) / 4);
+    E("path", { d: `M${bx},456 L${bx},470`, stroke: "#222", "stroke-width": 2 }, front);
+    const b = E("circle", { cx: bx, cy: 476, r: 8, fill: "#ffe9b0" }, front);
+    bulbs.push({ el: b, x: x0 + bx, y: 476 });
+  }
+  // glow layer entries (screen-ish soft lights)
+  const glowEls = bulbs.map((b) => E("circle", { cx: b.x, cy: b.y + 6, r: 90, fill: "url(#gWarm)", opacity: 0 }, layers.glow));
+  const interiorGlow = E("ellipse", { cx: x0 + w / 2, cy: 620, rx: w * 0.8, ry: 280, fill: "url(#gWarm)", opacity: 0 }, layers.glow);
+  // reflection on wet road
+  const refl = E("rect", { x: x0 - 20, y: GY + 62, width: w + 40, height: 230, fill: "url(#reflWarm)", opacity: 0 }, layers.refl);
+  // eave drips
+  const drips = [];
+  for (let i = 0; i < 9; i++) drips.push(E("ellipse", { cx: x0 - 40 + i * ((w + 80) / 8), cy: 460, rx: 2.2, ry: 4.5, fill: "#bcd2ea", opacity: 0 }, layers.drips));
+  const st = { id, x0, w, back, inn, front, wash, dim, glowEls, interiorGlow, refl, drips, bulbs, clockH, clockM, clockX, clockY, cup: null };
+  stalls[id] = st;
+  return st;
+}
+const L = makeStall("L", 1500, 520, { seed: 4, sign: "#b9a077" });
+const R = makeStall("R", 2060, 520, { seed: 11, sign: "#d9b66a" });
+
+// kettle (moves during pouring) + cup on the left counter, steam
+const kettle = E("g", {}, layers.stallFront);
+E("path", { d: "M-24,0 Q-26,-32 -10,-44 L10,-44 Q26,-32 24,0 Z", fill: "#a8afb7" }, kettle);
+E("path", { d: "M22,-26 Q44,-34 52,-52 L56,-48 Q48,-24 24,-14 Z", fill: "#a8afb7" }, kettle);
+E("path", { d: "M-22,-36 Q-44,-38 -38,-12", fill: "none", stroke: "#4a4f55", "stroke-width": 5, "stroke-linecap": "round" }, kettle);
+E("rect", { x: -8, y: -52, width: 16, height: 9, rx: 3, fill: "#6d747c" }, kettle);
+const pourStream = E("path", { d: "", stroke: "#c98a4b", "stroke-width": 4, fill: "none", "stroke-linecap": "round", opacity: 0 }, layers.stallFront);
+const cup = E("g", {}, layers.stallFront);
+E("path", { d: "M-15,-24 L15,-24 L12,0 Q0,5 -12,0 Z", fill: "#f4ead6" }, cup);
+E("rect", { x: -13, y: -23, width: 26, height: 5, rx: 2, fill: "#b9733a" }, cup);
+E("path", { d: "M14,-18 Q26,-16 22,-6", stroke: "#f4ead6", "stroke-width": 3.4, fill: "none", "stroke-linecap": "round" }, cup);
+const steamKettle = makeSteam(layers.stallFront, 3);
+const steamCup = makeSteam(layers.stallFront, 3);
+
+// ---------- closed shops (night row) ----------
+const closedShops = [];
+{
+  const defs = [
+    { x: 40, sign: "#6c8aa0", seat: true },
+    { x: 380, sign: "#9a6f6f", seat: false },
+    { x: 720, sign: "#7f9a74", seat: true },
+    { x: 1060, sign: "#8c7ba0", seat: true },
+  ];
+  defs.forEach((d, i) => {
+    const w = 300, gx = d.x;
+    const g = E("g", { transform: `translate(${gx},0)` }, layers.closed);
+    E("rect", { x: 0, y: 470, width: w, height: 330, fill: "#16202c" }, g);
+    E("rect", { x: -10, y: 440, width: w + 20, height: 40, fill: d.sign }, g);
+    E("rect", { x: -10, y: 440, width: w + 20, height: 40, fill: "#05080f", opacity: 0.35 }, g);
+    // shutter, half-raised
+    const lift = d.seat ? 150 : 0;
+    E("rect", { x: 14, y: 480, width: w - 28, height: 320 - lift, fill: "#3b4552" }, g);
+    for (let s = 0; s < 14; s++) E("rect", { x: 14, y: 480 + s * 24, width: w - 28, height: 3, fill: "#262e38" }, g);
+    // dim interior in the gap
+    if (d.seat) {
+      E("rect", { x: 14, y: 480 + 320 - lift, width: w - 28, height: lift, fill: "#0b1119" }, g);
+      closedShops.push({ x: gx + w * 0.5, glow: E("circle", { cx: gx + w * 0.5 + 18, cy: 700, r: 62, fill: "url(#gCool)", opacity: 0 }, layers.glow), phase: i * 1.3 });
+    }
+    E("rect", { x: -12, y: 792, width: w + 24, height: 10, fill: "#0d131c" }, g);
+  });
+}
+// silhouettes of lone, waiting owners (seated, back to the street, phone glow)
+const lonely = [];
+closedShops.forEach((cs, i) => {
+  const p = makePerson(layers.closed, { shirt: ["#3a4a64", "#4a3a54", "#34524a"][i % 3], pants: "#141a24", skin: "#8d6446", hair: "#0e0c0a", rim: 0 });
+  lonely.push({ p, x: cs.x, cs });
+});
+
+// ---------- shelter, lamp post ----------
+{
+  const s = layers.shelter;
+  E("rect", { x: 2890, y: 540, width: 12, height: 262, fill: "#2a323d" }, s);
+  E("rect", { x: 3190, y: 540, width: 12, height: 262, fill: "#2a323d" }, s);
+  E("path", { d: "M2850,548 L3240,548 L3220,500 L2870,500 Z", fill: "#38424f" }, s);
+  E("rect", { x: 2850, y: 546, width: 390, height: 8, fill: "#1e252e" }, s);
+  E("rect", { x: 2930, y: 735, width: 220, height: 12, rx: 4, fill: "#4a3828" }, s);
+  E("rect", { x: 2944, y: 747, width: 8, height: 54, fill: "#2a2018" }, s);
+  E("rect", { x: 3128, y: 747, width: 8, height: 54, fill: "#2a2018" }, s);
+  // lamp post
+  E("rect", { x: 3352, y: 360, width: 10, height: 442, fill: "#1f2630" }, s);
+  E("path", { d: "M3357,366 Q3357,340 3390,338", stroke: "#1f2630", "stroke-width": 8, fill: "none" }, s);
+  E("ellipse", { cx: 3394, cy: 344, rx: 22, ry: 9, fill: "#cfe0f0" }, s);
+}
+const lampGlow = E("circle", { cx: 3394, cy: 352, r: 150, fill: "url(#gCool)", opacity: 0.35 }, layers.glow);
+
+layers.refl.setAttribute("filter", "url(#blur14)");
+
+// ---------- cast ----------
+const SKIN = ["#b98258", "#a8714a", "#c48f66", "#9c6a46", "#b17a52"];
+const SHIRT = ["#8a4b3c", "#3d5a80", "#6b8e5a", "#c9a24a", "#7a5c8e", "#b5654a", "#406d73", "#a34a5a", "#5b6a8a", "#8c7b4a", "#b0b8c4", "#7d4a2f"];
+const pplLayer = layers.ppl;
+const innPeople = E("g", {}, layers.stallIn);
+
+// stools for the morning (appear in S07)
+const stools = [1670, 1850, 1930].map((x) => {
+  const g = E("g", { opacity: 0 }, pplLayer);
+  E("rect", { x: x - 28, y: 764, width: 56, height: 9, rx: 3, fill: "#8a5a36" }, g);
+  E("rect", { x: x - 22, y: 773, width: 6, height: 62, fill: "#5a3a22" }, g);
+  E("rect", { x: x + 16, y: 773, width: 6, height: 62, fill: "#5a3a22" }, g);
+  return { g, x };
+});
+
+const nar = makePerson(pplLayer, { shirt: "#2f425d", pants: "#18202e", skin: SKIN[0], hair: "#14100d", strap: "#6b4b2f", rim: 0.35 });
+const chai = makePerson(innPeople, { shirt: "#e8e0cc", pants: "#2a2a30", skin: SKIN[1], cap: "#f2efe6", apron: "#7a4a2c", scarf: "#a9423a", rim: 0.55 });
+const vendorR = makePerson(innPeople, { shirt: "#d8c9a0", pants: "#2a2a30", skin: SKIN[3], cap: "#e8e2d0", apron: "#4a5f7a", scarf: "#c9a24a", rim: 0.55 });
+const lonePeople = lonely.map((l) => l.p);
+
+// right-hand crowd
+const crowdDefs = [
+  [2092, 838, 1.02, "r"], [2152, 858, 1.06, "b"], [2216, 836, 1.0, "b"], [2288, 862, 1.04, "l"], [2346, 840, 1.03, "b"],
+  [2412, 868, 1.07, "b"], [2472, 838, 1.0, "r"], [2532, 856, 1.05, "b"], [2590, 836, 1.02, "l"], [2644, 866, 1.06, "b"],
+];
+const rr = rng(101);
+const crowd = crowdDefs.map((d, i) => {
+  const hat = i % 5 === 2 ? "#f0ece0" : null;
+  const p = makePerson(pplLayer, { shirt: SHIRT[i % SHIRT.length], pants: ["#1d2330", "#2b2f3a", "#3a3328"][i % 3], skin: SKIN[i % 5], hair: "#13100d", cap: hat, rim: 0.6 });
+  return { p, x: d[0], y: d[1], sc: d[2], face: d[3], ph: rr() * 6.28, laugh: rr() * 6.28, cup: i % 3 === 0 };
+});
+
+// morning visitors
+const visitDefs = [
+  { seat: 0, t: 211, x: 1670, face: "r" },
+  { seat: 1, t: 211, x: 1850, face: "l" },
+  { t: 228.0, fx: 1180, x: 1405, y: 874, face: "r" },
+  { t: 230.4, fx: 2380, x: 2034, y: 858, face: "l" },
+  { t: 232.6, fx: 1160, x: 1472, y: 850, face: "r" },
+  { t: 234.8, fx: 2400, x: 2002, y: 884, face: "l" },
+  { t: 236.9, fx: 1200, x: 1542, y: 882, face: "r" },
+  { t: 238.8, fx: 2420, x: 1760, y: 900, face: "b" },
+];
+const visitors = visitDefs.map((d, i) => ({
+  d,
+  p: makePerson(pplLayer, { shirt: SHIRT[(i * 5 + 3) % SHIRT.length], pants: ["#1d2330", "#2b2f3a", "#3a3328"][i % 3], skin: SKIN[(i + 2) % 5], hair: "#14100d", cap: i % 4 === 1 ? "#f0ece0" : null, rim: 0.6 }),
+}));
+
+// cloth for the wiping
+const cloth = E("rect", { x: -26, y: -9, width: 52, height: 16, rx: 7, fill: "#cfd8e2", opacity: 0 }, layers.stallFront);
+
+// morning props: lantern, price paper, TrendShip board
+const lantern = E("g", {}, layers.stallFront);
+E("path", { d: "M0,-34 L0,-10", stroke: "#20170f", "stroke-width": 3 }, lantern);
+E("path", { d: "M-14,-10 L14,-10 L11,-2 L-11,-2 Z", fill: "#2a2018" }, lantern);
+E("rect", { x: -12, y: -2, width: 24, height: 38, rx: 4, fill: "#ffd98a", opacity: 0.9 }, lantern);
+E("path", { d: "M-13,-2 L-13,36 M13,-2 L13,36 M0,-2 L0,36", stroke: "#2a2018", "stroke-width": 2.4 }, lantern);
+E("rect", { x: -13, y: 34, width: 26, height: 7, rx: 2, fill: "#2a2018" }, lantern);
+const flame = E("ellipse", { cx: 0, cy: 18, rx: 5, ry: 10, fill: "#fff4cf" }, lantern);
+const lanternGlow = E("circle", { cx: 1520, cy: 505, r: 170, fill: "url(#gWarm)", opacity: 0 }, layers.glow);
+
+const paper = E("g", { opacity: 0, "data-layout-ignore": "true" }, layers.stallFront);
+E("rect", { x: -34, y: -42, width: 68, height: 84, rx: 3, fill: "#f4ecd6" }, paper);
+E("circle", { cx: 0, cy: -34, r: 4, fill: "#b9402e" }, paper);
+const pt1 = E("text", { x: 0, y: -4, "text-anchor": "middle", "font-size": 28, fill: "#3a2a1e", class: "bn" }, paper); pt1.textContent = "চা";
+const pt2 = E("text", { x: 0, y: 28, "text-anchor": "middle", "font-size": 24, fill: "#3a2a1e", class: "bn" }, paper); pt2.textContent = "১৫৳";
+
+const board = E("g", { opacity: 0 }, layers.stallFront);
+E("path", { d: "M-70,0 L-70,40 M70,0 L70,40", stroke: "#2a1d16", "stroke-width": 3 }, board);
+E("rect", { x: -116, y: 38, width: 232, height: 124, rx: 8, fill: "#e8d8ae", stroke: "#6a4630", "stroke-width": 6 }, board);
+E("image", { href: "assets/brand/trendship-logo-wordmark.png", x: -100, y: 62, width: 200, height: 80, style: "mix-blend-mode:multiply" }, board);
+E("path", { d: "M84,0 L-4,0", stroke: "#3b2818", "stroke-width": 8, "stroke-linecap": "round" }, layers.stallFront);
+const boardGlow = E("ellipse", { cx: 1400, cy: 560, rx: 190, ry: 130, fill: "url(#gWarm)", opacity: 0 }, layers.glow);
+
+// ---------- screen-space: walls ----------
+const wallsG = document.getElementById("walls");
+const wallDim = E("rect", { x: 0, y: 0, width: 1920, height: 1080, fill: "#04070d", opacity: 0 }, wallsG);
+const leak = E("ellipse", { cx: 960, cy: 600, rx: 520, ry: 560, fill: "url(#gGold)", opacity: 0 }, wallsG);
+const wallRoot = E("g", { transform: "translate(960,150)", opacity: 0 }, wallsG);
+const wallClip = E("clipPath", { id: "wallClip" }, wallRoot);
+E("path", { d: "M-280,860 L-280,210 Q-280,0 0,0 Q280,0 280,210 L280,860 Z" }, wallClip);
+const wallInner = E("g", { "clip-path": "url(#wallClip)" }, wallRoot);
+const wallBack = E("path", { d: "M-280,860 L-280,210 Q-280,0 0,0 Q280,0 280,210 L280,860 Z", fill: "#1a2230" }, wallInner);
+const bricks = [];
+{
+  const r = rng(404);
+  const rows = 24, bh = 36.2, bw = 112;
+  for (let ry = 0; ry < rows; ry++) {
+    const off = ry % 2 ? -bw / 2 : 0;
+    for (let bx = -300 + off; bx < 300; bx += bw) {
+      const w = bw - 4, h = bh - 4, x = bx + 2, y = ry * bh + 2;
+      const el = E("rect", { x, y, width: w, height: h, rx: 3, fill: "#3a4658" }, wallInner);
+      bricks.push({ el, cx: x + w / 2, cy: y + h / 2, shade: (r() - 0.5) * 0.22, d: r(), vx: (r() - 0.5), rot: (r() - 0.5) });
+    }
+  }
+}
+const crackPts = [[0, 0], [-20, 96], [16, 196], [-28, 310], [22, 430], [-14, 548], [28, 662], [-8, 770], [0, 860]];
+const crack = E("path", { d: "M" + crackPts.map((p) => p.join(",")).join(" L"), fill: "none", stroke: "#ffe3a0", "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, wallRoot);
+const crackLen = 1000;
+crack.setAttribute("stroke-dasharray", crackLen); crack.setAttribute("stroke-dashoffset", crackLen);
+const numeral = E("text", { x: 0, y: 232, "text-anchor": "middle", "font-size": 200, fill: "#f3e6c8", class: "bn", opacity: 0 }, wallRoot);
+const glyphG = E("g", { transform: "translate(0,560) scale(2.3)", opacity: 1 }, wallRoot);
+const GLYPHS = [
+  ["M0,90 L0,-84", "M0,-62 L72,-62 M72,-62 L58,-74 M72,-62 L58,-50", "M0,-22 L-72,-22 M-72,-22 L-58,-34 M-72,-22 L-58,-10", "M0,22 L62,22 M62,22 L48,10 M62,22 L48,34"],
+  ["M-52,92 L-52,-66 Q0,-96 52,-66 L52,92 Z", "M-52,92 L52,92", "M-30,-26 A30,30 0 1 0 -29.9,-26", "M-30,-26 L-30,-46 M-30,-26 L-14,-18", "M34,30 A5,5 0 1 0 34.1,30"],
+  ["M-78,0 L-32,-52 L72,-52 L72,52 L-32,52 Z", "M-42,0 A6,6 0 1 0 -41.9,0", "M0,-24 L50,-24", "M0,0 L50,0", "M0,24 L36,24", "M-86,72 L84,-70"],
+  ["M0,56 C-86,-4 -54,-64 0,-26 C54,-64 86,-4 0,56 Z", "M74,44 L74,-50 M58,-34 L74,-50 L90,-34"],
+  ["M-84,74 L-84,-18 L-98,-18 L-72,-70 L72,-70 L98,-18 L84,-18 L84,74 Z", "M-30,74 L-30,10 L30,10 L30,74", "M60,-28 A8,8 0 1 0 60.1,-28"],
+  ["M-46,42 Q-46,-30 0,-52 Q46,-30 46,42 Z", "M-58,42 L58,42", "M0,-60 L0,-52", "M-12,54 A12,12 0 1 0 12,54", "M-68,-22 Q-76,0 -68,22", "M68,-22 Q76,0 68,22", "M-84,-34 Q-96,0 -84,34", "M84,-34 Q96,0 84,34"],
+  ["M-52,-6 L52,-6 L52,76 L-52,76 Z", "M-30,-6 L-30,-42 Q0,-90 30,-42 L30,-6", "M0,26 A9,9 0 1 0 0.1,26", "M0,36 L0,54"],
+];
+const glyphPaths = GLYPHS.map((paths) =>
+  paths.map((d) => { const p = E("path", { d, fill: "none", stroke: "#f3e6c8", "stroke-width": 6.5, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, opacity: 0 }, glyphG); return p; }));
+const BN = ["১", "২", "৩", "৪", "৫", "৬", "৭"];
+const BRICKC = ["#3a4658", "#3b4357", "#3d4155", "#3f3f53", "#413c50", "#44394d", "#47374a"];
+const WALLT = [[126.67, 140.66], [140.66, 151.49], [151.49, 161.89], [161.89, 174.27], [174.27, 183.49], [183.49, 196.3], [196.3, 211.08]];
+
+// ---------- screen-space: contact badge + closing line ----------
+const ui = document.getElementById("ui");
+const contact = E("g", { opacity: 0, transform: "translate(250,880)" }, ui);
+E("rect", { x: -90, y: -86, width: 560, height: 172, rx: 86, fill: "#05080f", opacity: 0.55 }, contact);
+const ring1 = E("circle", { r: 70, fill: "none", stroke: "#f3e6c8", "stroke-width": 3, opacity: 0 }, contact);
+const ring2 = E("circle", { r: 70, fill: "none", stroke: "#f3e6c8", "stroke-width": 3, opacity: 0 }, contact);
+E("circle", { r: 70, fill: "#1d3452", stroke: "#f3e6c8", "stroke-width": 4 }, contact);
+E("path", { d: "M-26,-26 L26,-26 Q36,-26 36,-16 L36,10 Q36,20 26,20 L4,20 L-16,38 L-14,20 L-26,20 Q-36,20 -36,10 L-36,-16 Q-36,-26 -26,-26 Z", fill: "none", stroke: "#f3e6c8", "stroke-width": 5, "stroke-linejoin": "round" }, contact);
+const dots = [-14, 0, 14].map((x) => E("circle", { cx: x, cy: -3, r: 3.6, fill: "#f3e6c8" }, contact));
+const cLabel = E("text", { x: 100, y: -6, "font-size": 58, fill: "#f6ead0", class: "bn" }, contact); cLabel.textContent = "যোগাযোগ";
+const cSub = E("text", { x: 102, y: 36, "font-size": 30, fill: "#d9c9a4", class: "bn", opacity: 0.9 }, contact); cSub.textContent = "ডেসক্রিপশনে দেখুন";
+const endLine = E("text", { x: 960, y: 960, "text-anchor": "middle", "font-size": 62, fill: "#f6ead0", class: "bn", opacity: 0 }, ui); endLine.textContent = "দেখা হবে পরের গল্পে";
+
+// ---------- camera ----------
+const CAM = [
+  [0, 3060, 640, 1.0], [8, 2880, 640, 1.04], [17, 2380, 650, 1.12], [26, 2160, 650, 1.22], [34, 2000, 650, 1.32],
+  [45, 1815, 640, 1.72], [52, 1795, 662, 2.15], [69, 1800, 668, 2.32], [88, 1810, 662, 2.46],
+  [92.5, 1950, 650, 1.38], [97.5, 1960, 650, 1.2], [112, 1180, 640, 1.06], [126.7, 1050, 650, 1.12],
+  [150, 1450, 650, 1.18], [175, 1700, 650, 1.26], [200, 1760, 652, 1.36], [211, 1775, 655, 1.44],
+  [226, 1790, 660, 1.46], [240, 1810, 652, 1.3], [262, 1830, 648, 1.2], [275, 1950, 648, 1.1], [292.32, 2150, 640, 0.92],
+];
+const shakes = []; // [t0, amp, dur]
+WALLT.forEach((w) => { shakes.push([w[0] + 1.3, 7, 0.7]); shakes.push([w[1] - 2.0, 10, 1.1]); });
+function shakeAt(t) {
+  let sx = 0, sy = 0;
+  for (const s of shakes) {
+    const u = t - s[0];
+    if (u < 0 || u > s[2]) continue;
+    const e = Math.pow(1 - u / s[2], 2) * s[1];
+    sx += Math.sin(u * 61) * e; sy += Math.cos(u * 53) * e * 0.7;
+  }
+  return [sx, sy];
+}
+
+// ---------- rain ----------
+const rainCv = document.getElementById("rain"), rctx = rainCv.getContext("2d");
+const drops = [];
+{
+  const r = rng(3);
+  const mk = (n, len, spd, a, wd) => { for (let i = 0; i < n; i++) drops.push({ x: r() * 2400 - 200, y: r() * 1300, len, spd, a, wd, k: r() }); };
+  mk(130, 22, 1100, 0.24, 1.2); mk(110, 38, 1700, 0.33, 1.6); mk(50, 78, 2400, 0.45, 2.2);
+  drops.sort((a, b) => a.k - b.k);
+}
+const splashes = [];
+{ const r = rng(8); for (let i = 0; i < 70; i++) splashes.push({ x: r() * 1920, y: r(), ph: r() * 3, k: r() }); }
+function drawRain(t, inten, gys) {
+  rctx.clearRect(0, 0, 1920, 1080);
+  if (inten < 0.01) return;
+  const n = Math.floor(drops.length * inten);
+  rctx.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const d = drops[i];
+    const y = (d.y + t * d.spd) % 1300 - 110;
+    const x = ((d.x - (y + 110) * 0.2) % 2400 + 2400) % 2400 - 240;
+    rctx.strokeStyle = `rgba(190,215,240,${d.a * (0.5 + 0.5 * inten)})`;
+    rctx.lineWidth = d.wd;
+    rctx.beginPath(); rctx.moveTo(x, y); rctx.lineTo(x - d.len * 0.2, y + d.len); rctx.stroke();
+  }
+  const ns = Math.floor(splashes.length * inten);
+  for (let i = 0; i < ns; i++) {
+    const s = splashes[i], ph = ((t * 1.6 + s.ph) % 1);
+    const yy = Math.max(gys + 24, 640) + s.y * (1080 - Math.max(gys + 24, 640) - 10);
+    rctx.strokeStyle = `rgba(200,225,250,${(1 - ph) * 0.35})`; rctx.lineWidth = 1.4;
+    rctx.beginPath(); rctx.ellipse(s.x, yy, 3 + ph * 16 * (0.6 + s.k), (3 + ph * 16 * (0.6 + s.k)) * 0.28, 0, 0, 6.283); rctx.stroke();
+  }
+}
+
+// ---------- grain (static noise, seeded) ----------
+{
+  const c = document.getElementById("grain"), g = c.getContext("2d");
+  const im = g.createImageData(480, 270), r = rng(12345);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 90 + r() * 120; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  c.style.width = "1920px"; c.style.height = "1080px";
+}
+
+// ---------- state helpers ----------
+const walkPh = (t, t0, f) => (t - t0) * f;
+function narState(t) {
+  let s = { x: 3040, y: 852, face: "l", walk: null, run: false, lean: 0, sit: false, bob: Math.sin(t * 1.6) * 1.4, tilt: 0, armF: null, armB: null, cup: false };
+  if (t < 5.6) {
+    const u = t / 5.6;
+    s.x = 3980 - 940 * (1 - Math.pow(1 - u, 2.2)); s.walk = t * 14; s.run = true; s.lean = 9; s.bob = Math.abs(Math.sin(t * 14)) * -5;
+  } else if (t < 12) {
+    const u = t - 5.6;
+    s.lean = 8 * Math.exp(-u * 0.7); s.bob = Math.sin(u * 6) * 4 * Math.exp(-u * 0.6);
+    s.armF = [26, -112]; s.armB = [-22, -114];
+  } else if (t < 36) { /* idle under the shelter */ }
+  else if (t < 45) {
+    const u = sm((t - 36) / 8.6);
+    s.x = 3040 + (1885 - 3040) * u; s.walk = (t - 36) * 8.4; s.bob = Math.abs(Math.sin((t - 36) * 8.4)) * -3;
+    if (u > 0.98) s.walk = null;
+    s.y = 852 + (846 - 852) * u;
+  } else if (t < 90) {
+    s.x = 1885; s.y = 846;
+    s.bob = Math.sin(t * 1.3) * 1.2;
+    if (t >= 52.4 && t < 59) { // takes the cup, sips
+      const up = ramp(t, 52.4, 53.2) * (1 - ramp(t, 55.4, 57.5));
+      s.cup = t >= 53.0 && t < 58.6;
+      s.armF = [26 + 14 * up, -126 - 66 * up];
+      s.tilt = -9 * ramp(t, 53.4, 54.2) * (1 - ramp(t, 55.2, 56.4));
+      s.lean = -3 * up;
+    }
+    if (t >= 61 && t < 69.2) { s.tilt = 4 + Math.sin(t * 3.3) * 2.2; s.bob = Math.sin(t * 3.3) * 1.6; }
+    if (t >= 69.3) { s.lean = -2; s.tilt = 5 * ramp(t, 69.3, 70.5); }
+  } else if (t < 108) {
+    const u = (t - 90) / 17;
+    s.face = "r"; s.x = 1885 + (3700 - 1885) * sm(u * 1.0); s.walk = (t - 90) * 6.6; s.y = 850 + 8 * u; s.bob = Math.abs(Math.sin((t - 90) * 6.6)) * -3;
+    if (t < 91.2) { s.walk = null; s.x = 1885; s.bob = Math.sin(t * 1.3); s.face = "r"; }
+  } else if (t < 219) { s.x = 3900; }
+  else if (t < 224.6) {
+    const u = sm((t - 219) / 4.4);
+    s.x = 2500 + (1935 - 2500) * u; s.y = 848; s.walk = (t - 219) * 8; s.bob = Math.abs(Math.sin((t - 219) * 8)) * -3; if (u > 0.985) s.walk = null;
+  } else {
+    s.x = 1935; s.y = 848; s.bob = Math.sin(t * 1.2) * 1.2;
+    if (t >= 226.2) { const up = ramp(t, 226.2, 227) * (1 - ramp(t, 231, 233.5)); s.cup = t < 234; s.armF = [26 + 12 * up, -124 - 62 * up]; s.tilt = -7 * ramp(t, 227.2, 228) * (1 - ramp(t, 230, 231)); }
+  }
+  return s;
+}
+
+function chaiState(t) {
+  const s = { x: 1760, y: 800, face: "r", bob: Math.sin(t * 1.1) * 1.2, tilt: 0, lean: 0, armF: [30, -124], armB: [-30, -124], walk: null, sc: 1.0 };
+  s.hx = 0;
+  if (t < 33.6) { s.tilt = -2; s.armF = [26, -123]; }
+  else if (t < 44.5) {
+    const w = (t - 33.64) * 5.6;
+    s.armF = [34 + Math.sin(w) * 46, -124];
+    s.armB = [-40, -124];
+    s.lean = 3;
+    const sg = ramp(t, 42.2, 43.4) * (1 - ramp(t, 44.4, 45.2));
+    s.bob = -7 * sg + Math.sin(t * 1.1);
+    s.tilt = 11 * sg;
+  } else if (t < 52.6) {
+    s.armB = [-30, -124];
+    const kp = kettleState(t);
+    s.armF = [clamp(kp.x - 1760 - 26, 22, 130), clamp(kp.y - 800 + 6, -190, -112)];
+    s.tilt = 5 * ramp(t, 47, 48);
+  } else if (t < 69.3) {
+    s.tilt = 3 * Math.sin(t * 0.7);
+    if (t >= 51.6 && t < 52.8) s.armF = [80 - 30 * ramp(t, 51.6, 52.8), -126];
+  } else if (t < 88) { // telling the story
+    const u = t - 69.3;
+    const talk = Math.sin(u * 4.3) * 1.6 + Math.sin(u * 2.1) * 1.2;
+    s.bob = talk * 0.8; s.tilt = talk * 1.2 + 2;
+    const g = (Math.sin(u * 1.35) + 1) / 2;
+    s.armF = [46 + g * 14, -128 - g * 52];
+    if (t >= 82.7) { // last line: eyes down, still
+      const d = ramp(t, 82.7, 84.0);
+      s.tilt = 14 * d; s.bob = -4 * d; s.armF = [40 + Math.sin((t - 82.7) * 1.4) * 14, -123];
+    }
+  } else if (t < 211) { s.tilt = 6 * (1 - ramp(t, 88, 92)); }
+  else if (t < 227) {
+    const w = ramp(t, 220.5, 221.4) * (1 - ramp(t, 225.2, 226.4));
+    s.armF = [34 + w * 28 + Math.sin(t * 8) * 8 * w, -124 - w * 76];
+    s.tilt = -4 * w; s.bob = Math.sin(t * 1.1) * 1.2;
+  } else {
+    const w = Math.sin(t * 2.2) * 0.5 + 0.5;
+    s.armF = [48 + w * 30, -126 - Math.sin(t * 1.4) * 14]; s.tilt = Math.sin(t * 1.3) * 3;
+  }
+  return s;
+}
+function kettleState(t) {
+  const home = { x: 1500 + 116, y: 676, rot: 0, show: 1 };
+  if (t < 46.4) return home;
+  if (t < 47.9) { const u = sm((t - 46.4) / 1.5); return { x: home.x + (1840 - 36 - home.x) * u, y: 676 - 36 * u, rot: 8 * u, show: 1 }; }
+  if (t < 51.0) { const u = ramp(t, 47.9, 48.7); return { x: 1804, y: 640 - 4 * Math.sin(t * 2), rot: 8 + 30 * u, show: 1, pour: ramp(t, 48.2, 48.7) * (1 - ramp(t, 50.6, 51.0)) }; }
+  if (t < 52.6) { const u = sm((t - 51.0) / 1.6); return { x: 1804 + (home.x - 1804) * u, y: 640 + 36 * u, rot: 38 * (1 - u), show: 1 }; }
+  return home;
+}
+function cupState(t) {
+  // counter cup: appears at pour, slides to the customer, hidden while held
+  let x = 1840, y = 684, vis = 0;
+  if (t >= 47.9 && t < 53.0) { vis = ramp(t, 47.9, 48.2); x = 1840 + 40 * sm((t - 51.4) / 1.0); }
+  if (t >= 53.0 && t < 58.6) vis = 0;
+  if (t >= 58.6 && t < 211) { vis = 1; x = 1885; }
+  if (t >= 211 && t < 222.6) vis = 0;
+  if (t >= 222.6 && t < 226.2) { vis = ramp(t, 222.6, 222.9); x = 1905; }
+  if (t >= 226.2 && t < 234) vis = 0;
+  if (t >= 234) { vis = 1; x = 1905; }
+  return { x, y, vis };
+}
+
+const darkRect = E("rect", { x: X0, y: -900, width: X1 - X0, height: 2000, fill: "#050912", opacity: 0 }, layers.dark);
+const fadeR = document.getElementById("fadeR");
+// ---------- the frame ----------
+let lastT = -1;
+function tick(t) {
+  lastT = t;
+  // camera
+  const [cx, cy, k] = spline(t, CAM);
+  const [sx, sy] = shakeAt(t);
+  cam.setAttribute("transform", `translate(${(960 - cx * k + sx).toFixed(2)},${(540 - cy * k + sy).toFixed(2)}) scale(${k.toFixed(4)})`);
+
+  // time of day
+  const night = ramp(t, 92, 100) * (1 - ramp(t, 207, 222));
+  const dawn = ramp(t, 206, 224);
+  skyDusk.setAttribute("opacity", (1 - Math.max(night, dawn)).toFixed(3));
+  skyNight.setAttribute("opacity", night.toFixed(3));
+  skyDawn.setAttribute("opacity", dawn.toFixed(3));
+  starG.setAttribute("opacity", (night * 0.8).toFixed(3));
+  cloudG.setAttribute("opacity", (0.55 * (1 - ramp(t, 84, 96)) * (1 - dawn)).toFixed(3));
+  winLights.forEach((w, i) => w.setAttribute("opacity", (0.25 + 0.5 * Math.max(night, 0.25) + 0.15 * Math.sin(i * 1.7 + 0.1 * t) * 0.0).toFixed(3)));
+  const dk = 0.14 + 0.18 * ramp(t, 40, 48) * (1 - ramp(t, 86, 90)) + 0.22 * night + 0.1 * (1 - dawn) * ramp(t, 100, 110) - 0.14 * dawn;
+  darkRect.setAttribute("opacity", clamp(dk, 0, 0.6).toFixed(3));
+
+  // stall lights
+  const lvL = 0.5 + 0.38 * ramp(t, 44, 50) * (1 - ramp(t, 86, 91)) + 0.5 * ramp(t, 213, 218);
+  const lvR = 1.0 - 0.1 * night;
+  [[L, lvL], [R, lvR]].forEach(([st, lv]) => {
+    st.dim.setAttribute("opacity", ((1 - lv) * 0.6).toFixed(3));
+    st.wash.setAttribute("opacity", (0.35 + 0.6 * lv).toFixed(3));
+    st.interiorGlow.setAttribute("opacity", (lv * 0.42 * (1 - 0.7 * ramp(k, 1.4, 1.9))).toFixed(3));
+    st.refl.setAttribute("opacity", (lv * 0.55).toFixed(3));
+    st.glowEls.forEach((g, i) => g.setAttribute("opacity", (lv * (0.78 + 0.1 * Math.sin(t * 7.3 + i * 1.9 + (st.id === "L" ? 0 : 2)))).toFixed(3)));
+    st.bulbs.forEach((b) => b.el.setAttribute("fill", mixc("#7a6a52", "#fff0c4", lv)));
+  });
+  // wall clock hands (slowly turning for the ticking)
+  [L, R].forEach((st, i) => {
+    const a = (t * 0.6 + i) * 0.1, m = (t * 0.6) * 1.2;
+    st.clockM.setAttribute("d", `M${st.clockX},${st.clockY} L${st.clockX + Math.sin(m) * 17},${st.clockY - Math.cos(m) * 17}`);
+    st.clockH.setAttribute("d", `M${st.clockX},${st.clockY} L${st.clockX + Math.sin(a + 2.6) * 11},${st.clockY - Math.cos(a + 2.6) * 11}`);
+  });
+  lampGlow.setAttribute("opacity", (0.3 + 0.25 * night + 0.03 * Math.sin(t * 9)).toFixed(3));
+  wetShine.setAttribute("opacity", (0.07 + 0.08 * ramp(t, 88, 96) * (1 - dawn * 0.4)).toFixed(3));
+
+  // rain
+  const rin = t < 44 ? 1 : t < 70 ? 0.7 : t < 88 ? 0.55 : 0.55 * (1 - ramp(t, 88, 95.5));
+  const gys = 540 + (GY - cy) * k;
+  drawRain(t, clamp(rin, 0, 1), gys);
+  const dripAmt = ramp(t, 82, 88) * (1 - ramp(t, 96, 112)) * 0.9 + 0.15 * (rin > 0.5 ? 1 : 0);
+  [L, R].forEach((st) => st.drips.forEach((d, i) => {
+    const ph = ((t * (1.1 + (i % 3) * 0.17) + i * 0.37) % 1);
+    d.setAttribute("cy", 470 + ph * ph * 330);
+    d.setAttribute("opacity", (dripAmt * (1 - ph * 0.7) * 0.8).toFixed(3));
+  }));
+
+  // kettle, cup, steam
+  const ks = kettleState(t);
+  kettle.setAttribute("transform", `translate(${ks.x.toFixed(1)},${ks.y.toFixed(1)}) rotate(${ks.rot.toFixed(1)})`);
+  if (ks.pour) {
+    const tipX = ks.x + 52 * Math.cos(ks.rot * 0.0175) , tipY = ks.y - 50 + 52 * Math.sin(ks.rot * 0.0175) + 6;
+    pourStream.setAttribute("d", `M${tipX},${tipY} L${1840 + Math.sin(t * 20) * 1.2},${684 - 22}`);
+    pourStream.setAttribute("opacity", ks.pour.toFixed(2));
+  } else pourStream.setAttribute("opacity", 0);
+  steamKettle.set(t, ks.x + 52, ks.y - 56, (t < 46 || t > 48) ? 0.7 : 0.3, 80);
+  const cs = cupState(t);
+  cup.setAttribute("transform", `translate(${cs.x.toFixed(1)},${cs.y})`); cup.setAttribute("opacity", cs.vis.toFixed(2));
+  steamCup.set(t + 3, cs.x, cs.y - 26, cs.vis * 0.9, 70);
+
+  // chai wala + vendor
+  const cs0 = chaiState(t);
+  chai.set(cs0);
+  const wiping = t >= 33.64 && t < 44.4;
+  cloth.setAttribute("opacity", wiping ? (ramp(t, 33.64, 34.2) * (1 - ramp(t, 43.6, 44.4))).toFixed(2) : 0);
+  cloth.setAttribute("transform", `translate(${1760 + cs0.armF[0]},${800 + cs0.armF[1] + 12})`);
+  vendorR.set({ x: 2320, y: 800, face: "l", bob: Math.sin(t * 1.3 + 1) * 1.5, tilt: Math.sin(t * 0.9) * 3, armF: [34 + Math.sin(t * 2.2) * 16, -124 - Math.max(0, Math.sin(t * 1.1)) * 30], armB: [-32, -124] });
+
+  // narrator
+  nar.set(narState(t));
+
+  // crowd
+  crowd.forEach((c, i) => {
+    const laugh = Math.max(0, Math.sin(t * 0.6 + c.laugh) - 0.55) * 2.2;
+    const b = Math.sin(t * 2.1 + c.ph) * 2 + Math.sin(t * 13 + c.ph) * laugh * 2.4;
+    const talk = c.face === "b" ? 0 : Math.sin(t * 3 + c.ph) * 2;
+    c.p.set({ x: c.x, y: c.y, sc: c.sc, face: c.face, bob: b, tilt: talk + Math.sin(t * 1.1 + c.ph) * 3, lean: laugh * -2, armF: c.cup ? [28, -150 + Math.sin(t * 1.4 + c.ph) * 10] : null, cup: c.cup });
+  });
+
+  // lonely owners (night)
+  lonely.forEach((l, i) => {
+    l.p.set({ x: l.x - 18, y: 796, sc: 0.62, face: "r", sit: true, bob: Math.sin(t * 0.8 + i) * 0.8, tilt: 10 + Math.sin(t * 0.5 + i) * 2, armF: [34, -112], armB: [20, -108], rim: 0 });
+    l.cs.glow.setAttribute("opacity", (night * 1.0 * (0.8 + 0.2 * Math.sin(t * 2.3 + i))).toFixed(3));
+  });
+  lonely.forEach((l) => l.p.g.setAttribute("opacity", 1));
+
+  // morning stools + visitors
+  stools.forEach((s) => s.g.setAttribute("opacity", ramp(t, 212.5, 214, 0, 1).toFixed(2)));
+  visitors.forEach((v) => {
+    const d = v.d;
+    if (d.seat != null) {
+      const o = ramp(t, 212.5, 214);
+      v.p.g.setAttribute("opacity", o.toFixed(2));
+      v.p.set({ x: d.x, y: 836, sit: true, face: d.face, bob: Math.sin(t * 1.4 + d.x) * 1.1, tilt: Math.sin(t * 0.8 + d.x) * 4, armF: [30, -126 - Math.max(0, Math.sin(t * 0.9 + d.x)) * 20], cup: t > 220 });
+      return;
+    }
+    const u = clamp((t - d.t) / 4.2);
+    if (t < d.t) { v.p.g.setAttribute("opacity", 0); return; }
+    v.p.g.setAttribute("opacity", 1);
+    const e = sm(u);
+    const moving = u < 1;
+    v.p.set({ x: d.fx + (d.x - d.fx) * e, y: d.y, face: u < 1 ? (d.x > d.fx ? "r" : "l") : d.face, walk: moving ? (t - d.t) * 8 : null, bob: moving ? Math.abs(Math.sin((t - d.t) * 8)) * -3 : Math.sin(t * 1.5 + d.x) * 1.4, tilt: moving ? 0 : Math.sin(t * 1.1 + d.x) * 3, armF: !moving && t > d.t + 6 ? [30, -140] : null, cup: !moving && t > d.t + 5 });
+  });
+
+  // morning props
+  const lp = ramp(t, 214.9, 217.8);
+  lantern.setAttribute("transform", `translate(1520,${(472).toFixed(1)}) rotate(${(Math.sin(t * 1.8) * 3 * lp).toFixed(2)},0,-34)`);
+  lantern.setAttribute("opacity", ramp(t, 212.5, 214.5));
+  flame.setAttribute("opacity", lp.toFixed(2)); flame.setAttribute("ry", (9 + Math.sin(t * 15) * 1.2).toFixed(2));
+  lanternGlow.setAttribute("opacity", (lp * (0.65 + 0.08 * Math.sin(t * 11))).toFixed(3));
+  lanternGlow.setAttribute("cy", 508);
+  const pp = ramp(t, 216.2, 217);
+  paper.setAttribute("opacity", pp.toFixed(2));
+  paper.setAttribute("transform", `translate(1660,748) rotate(${(-3 + 4 * (1 - easeBack((t - 216.2) / 0.8))).toFixed(2)})`);
+
+  // TrendShip board
+  const bp = clamp((t - 255) / 1.5);
+  const sw = Math.sin((t - 255) * 2.6) * 6 * Math.exp(-(t - 255) * 0.35);
+  const bo = ramp(t, 255, 255.8) * (1 - ramp(t, 288.5, 291));
+  board.setAttribute("opacity", bo.toFixed(2));
+  board.setAttribute("transform", `translate(1400,${(440 - 260 * (1 - easeBack(bp))).toFixed(1)}) rotate(${(t >= 255 ? sw : 0).toFixed(2)})`);
+  boardGlow.setAttribute("opacity", (ramp(t, 257.5, 260) * 0.8 * bo * (0.9 + 0.1 * Math.sin(t * 9))).toFixed(3));
+
+  // walls
+  let wi = -1;
+  for (let i = 0; i < 7; i++) if (t >= WALLT[i][0] - 0.2 && t < WALLT[i][1] + 0.25) wi = i;
+  if (wi < 0) { wallRoot.setAttribute("opacity", 0); wallDim.setAttribute("opacity", 0); leak.setAttribute("opacity", 0); }
+  else {
+    const [ts, te] = WALLT[wi];
+    const rise = easeOut((t - ts - 0.4) / 1.4);
+    const alive = ramp(t, ts + 0.3, ts + 0.8) * (1 - ramp(t, te - 0.6, te + 0.15));
+    wallRoot.setAttribute("opacity", alive.toFixed(3));
+    wallRoot.setAttribute("transform", `translate(960,${(150 + 900 * (1 - rise)).toFixed(1)})`);
+    wallDim.setAttribute("opacity", (0.34 * ramp(t, ts + 0.2, ts + 1.2) * (1 - ramp(t, te - 0.8, te + 0.2))).toFixed(3));
+    leak.setAttribute("opacity", (0.95 * ramp(t, te - 3.3, te - 1.9) * (1 - ramp(t, te - 0.6, te + 0.2))).toFixed(3));
+    const bc = BRICKC[wi];
+    wallBack.setAttribute("fill", mixc(mixc(bc, "#000000", 0.55), "#ffd48a", ramp(t, te - 2.2, te - 0.9)));
+    const tc = te - 2.3; // crumble start
+    bricks.forEach((b) => {
+      const dt = t - (tc + b.d * 0.35 + Math.abs(b.cx) * 0.0012);
+      if (dt <= 0) { b.el.setAttribute("transform", ""); b.el.setAttribute("opacity", 1); }
+      else {
+        const fy = 0.5 * 2000 * dt * dt, fx = b.vx * dt * 110;
+        b.el.setAttribute("transform", `translate(${(fx).toFixed(1)},${fy.toFixed(1)}) rotate(${(b.rot * dt * 260).toFixed(1)},${b.cx.toFixed(1)},${b.cy.toFixed(1)})`);
+        b.el.setAttribute("opacity", (1 - ramp(dt, 0.55, 0.95)).toFixed(2));
+      }
+      b.el.setAttribute("fill", mixc(bc, b.shade > 0 ? "#ffffff" : "#000000", Math.abs(b.shade)));
+    });
+    const cr = lin(t, te - 3.3, te - 2.3);
+    crack.setAttribute("stroke-dashoffset", (crackLen * (1 - cr)).toFixed(1));
+    crack.setAttribute("opacity", cr > 0 ? (1 - ramp(t, te - 1.4, te - 0.8)).toFixed(3) : 0);
+    numeral.textContent = BN[wi];
+    numeral.setAttribute("opacity", (ramp(t, ts + 1.2, ts + 1.9) * (1 - ramp(t, te - 2.6, te - 2.0))).toFixed(3));
+    glyphPaths.forEach((gp, gi) => gp.forEach((p, pi) => {
+      if (gi !== wi) { p.setAttribute("opacity", 0); return; }
+      const u = lin(t, ts + 1.7 + pi * 0.28, ts + 2.7 + pi * 0.28);
+      p.setAttribute("opacity", u > 0 ? (1 - ramp(t, te - 2.6, te - 2.0)).toFixed(3) : 0);
+      p.setAttribute("stroke-dashoffset", (1 - sm(u)).toFixed(3));
+    }));
+  }
+
+  // contact badge
+  const cb = ramp(t, 241.4, 242.2) * (1 - ramp(t, 253.4, 254.3));
+  contact.setAttribute("opacity", cb.toFixed(3));
+  const pop = 0.7 + 0.3 * easeBack((t - 241.4) / 0.9);
+  contact.setAttribute("transform", `translate(250,880) scale(${pop.toFixed(3)})`);
+  [ring1, ring2].forEach((r, i) => {
+    const ph = ((t * 0.5 + i * 0.5) % 1);
+    r.setAttribute("r", (70 + ph * 60).toFixed(1)); r.setAttribute("opacity", (cb > 0 ? (1 - ph) * 0.45 : 0).toFixed(3));
+  });
+  dots.forEach((d, i) => d.setAttribute("opacity", (0.35 + 0.65 * Math.max(0, Math.sin(t * 4 - i * 0.9))).toFixed(2)));
+
+  endLine.setAttribute("opacity", (ramp(t, 288.9, 290.2) * (1 - ramp(t, 291.6, 292.3))).toFixed(3));
+  fadeR.setAttribute("opacity", (0.6 * (1 - ramp(t, 0.1, 1.9)) + ramp(t, 291.2, 292.32)).toFixed(3));
+}
+
+const tl = gsap.timeline({ paused: true });
+const PROXY = { t: 0 };
+tl.to(PROXY, { t: DUR, duration: DUR, ease: "none", onUpdate: () => tick(PROXY.t) }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tick(0);
+tl.seek(0);
+
+    </script>
+  </body>
+</html>

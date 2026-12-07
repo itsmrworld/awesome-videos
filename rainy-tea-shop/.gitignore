@@ -2,3 +2,10 @@ vo/
 *.mp3
 *.wav
 assets/brand/
+out/
+film/.hyperframes/
+film/assets/audio/
+film/assets/brand/
+audio-library/_incoming/
+audio-library/**/*.wav
+thumbnail/*.png

@@ -1,0 +1,191 @@
+[
+ {
+  "file": "ambience/amb_rain_street_loop.wav",
+  "duration": 25.0,
+  "tags": [
+   "rain",
+   "street",
+   "dusk"
+  ],
+  "loop": true,
+  "source": "Rainy_Tea_Stall_2026-12-07T081602.mp4"
+ },
+ {
+  "file": "ambience/amb_crowded_teastall_loop.wav",
+  "duration": 25.0,
+  "tags": [
+   "crowd",
+   "tea",
+   "rain"
+  ],
+  "loop": true,
+  "source": "Tea_Stall_Rain_2026-12-07T081655.mp4"
+ },
+ {
+  "file": "ambience/amb_empty_shop_loop.wav",
+  "duration": 25.0,
+  "tags": [
+   "room",
+   "quiet",
+   "rain"
+  ],
+  "loop": true,
+  "source": "Empty_Shop_Rain_Loop_2026-12-07T081727.mp4"
+ },
+ {
+  "file": "ambience/amb_calm_evening_loop.wav",
+  "duration": 25.0,
+  "tags": [
+   "evening",
+   "after-rain"
+  ],
+  "loop": true,
+  "source": "Rainwashed_Evening_2026-12-07T081756.mp4"
+ },
+ {
+  "file": "sfx/sfx_rain_fade_stop.wav",
+  "duration": 10.01,
+  "tags": [
+   "rain",
+   "stop"
+  ],
+  "loop": false,
+  "source": "Last_Drips_2026-12-07T081823.mp4"
+ },
+ {
+  "file": "sfx/sfx_tea_pour.wav",
+  "duration": 4.01,
+  "tags": [
+   "tea"
+  ],
+  "loop": false,
+  "source": "Tea_Pour_2026-12-07T081846.mp4"
+ },
+ {
+  "file": "sfx/sfx_door_bell.wav",
+  "duration": 3.01,
+  "tags": [
+   "door",
+   "bell"
+  ],
+  "loop": false,
+  "source": "Door_Bell_2026-12-07T081905.mp4"
+ },
+ {
+  "file": "sfx/sfx_wall_rise.wav",
+  "duration": 3.01,
+  "tags": [
+   "wall"
+  ],
+  "loop": false,
+  "source": "Rising_Stone_2026-12-07T081918.mp4"
+ },
+ {
+  "file": "sfx/sfx_wall_crack.wav",
+  "duration": 3.01,
+  "tags": [
+   "wall"
+  ],
+  "loop": false,
+  "source": "Wall_Crack_2026-12-07T081953.mp4"
+ },
+ {
+  "file": "sfx/sfx_lantern_light.wav",
+  "duration": 3.01,
+  "tags": [
+   "lantern"
+  ],
+  "loop": false,
+  "source": "Lantern_Glow_2026-12-07T082011.mp4"
+ },
+ {
+  "file": "sfx/sfx_footsteps_puddle.wav",
+  "duration": 8.0,
+  "tags": [
+   "steps"
+  ],
+  "loop": false,
+  "source": "Wet_Pavement_Steps_2026-12-07T082041.mp4"
+ },
+ {
+  "file": "sfx/sfx_thunder_distant.wav",
+  "duration": 6.02,
+  "tags": [
+   "thunder"
+  ],
+  "loop": false,
+  "source": "Far-Off_Thunder_2026-12-07T082110.mp4"
+ },
+ {
+  "file": "sfx/sfx_cloth_wipe.wav",
+  "duration": 6.02,
+  "tags": [
+   "wipe"
+  ],
+  "loop": false,
+  "source": "Wooden_Counter_Wipe_2026-12-07T082122.mp4"
+ },
+ {
+  "file": "sfx/sfx_sigh.wav",
+  "duration": 3.01,
+  "tags": [
+   "sigh"
+  ],
+  "loop": false,
+  "source": "Soft_Sigh_2026-12-07T082137.mp4"
+ },
+ {
+  "file": "sfx/sfx_cup_set_down.wav",
+  "duration": 4.01,
+  "tags": [
+   "cup"
+  ],
+  "loop": false,
+  "source": "Cup_on_Wood_2026-12-07T082153.mp4"
+ },
+ {
+  "file": "sfx/sfx_tea_sip.wav",
+  "duration": 3.01,
+  "tags": [
+   "sip"
+  ],
+  "loop": false,
+  "source": "Quiet_Tea_Sip_2026-12-07T082220.mp4"
+ },
+ {
+  "file": "sfx/sfx_paper_rustle.wav",
+  "duration": 3.01,
+  "tags": [
+   "paper"
+  ],
+  "loop": false,
+  "source": "Paper_Tag_Rustle_2026-12-07T082243.mp4"
+ },
+ {
+  "file": "sfx/sfx_phone_notify.wav",
+  "duration": 3.01,
+  "tags": [
+   "phone"
+  ],
+  "loop": false,
+  "source": "Notification_2026-12-07T082303.mp4"
+ },
+ {
+  "file": "sfx/sfx_whoosh_soft.wav",
+  "duration": 3.01,
+  "tags": [
+   "transition"
+  ],
+  "loop": false,
+  "source": "Soft_Transition_2026-12-07T082314.mp4"
+ },
+ {
+  "file": "sfx/sfx_clock_tick_loop.wav",
+  "duration": 6.02,
+  "tags": [
+   "clock"
+  ],
+  "loop": true,
+  "source": "Clock_Ticking_Loop_2026-12-07T082327.mp4"
+ }
+]
